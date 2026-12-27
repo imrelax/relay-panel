@@ -10,6 +10,16 @@ independent `v*` / `node-v*` tracks since this release).
 
 ## [Unreleased]
 
+### Changed
+
+- **CI (fork-only)**: the Docker release now builds the panel image for
+  `linux/amd64` only — the arm64 leg and the multi-arch manifest merge were
+  removed. Workflow actions were bumped to their current majors
+  (`actions/checkout@v7`, `actions/setup-node@v7`, `upload-artifact@v7`,
+  `download-artifact@8`, `docker/*-action@v4/v4/v7`,
+  `softprops/action-gh-release@v3`), so no action runs on the deprecated
+  Node.js 20 runtime any more.
+
 ## [1.4.0-rc.1] - 2026-12-27
 
 Panel-only pre-release: a UI refresh candidate. Nodes stay on node-v1.3.6; the

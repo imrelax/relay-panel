@@ -7,11 +7,10 @@ name: Docker Release
 # — a panel-only update no longer rebuilds or republishes any node artifact, and
 # relay-panel-node:latest is untouched by a panel release.
 #
-# v1.3: panel image is now a multi-arch manifest (linux/amd64 + linux/arm64).
-# Each architecture compiles natively on its own runner — no QEMU, no cross-toolchain.
-# The frontend is built once (architecture-independent) and shared by both legs.
-# The two per-arch images are merged into a manifest via `imagetools create`,
-# then verified; only then is :latest moved and the GitHub Release published.
+# v1.3: panel image was a multi-arch manifest (linux/amd64 + linux/arm64).
+# fork-only (imrelax): we are self-hosted, so the panel image is now
+# linux/amd64 ONLY — the arm64 leg and the multi-arch merge were dropped.
+# The frontend is built once and shared.
 
 on:
   push:
@@ -45,10 +44,10 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Setup Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: 26
           cache: 'npm'
@@ -61,7 +60,7 @@ jobs:
         run: cd frontend && npm run build
 
       - name: Upload frontend dist
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: frontend-dist
           path: frontend/dist
@@ -83,11 +82,9 @@ jobs:
           # CPUs without AVX2. CFLAGS below pin the baseline as well.
           - runner: ubuntu-24.04         # amd64
             arch: amd64
-          - runner: ubuntu-24.04-arm     # arm64, native GitHub runner
-            arch: arm64
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Determine version
         id: ver
@@ -110,16 +107,16 @@ jobs:
           echo "Building panel image $VERSION for ${{ matrix.arch }}"
 
       - name: Download frontend dist
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: frontend-dist
           path: release-dist/frontend
 
       - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
+        uses: docker/setup-buildx-action@v4
 
       - name: Log in to GHCR
-        uses: docker/login-action@v3
+        uses: docker/login-action@v4
         with:
           registry: ${{ env.REGISTRY }}
           username: ${{ github.actor }}
@@ -155,19 +152,18 @@ jobs:
           cp target/release/relay-panel release-dist/panel/relay-panel
 
       - name: Build and push ${{ matrix.arch }} image
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@v7
         with:
           context: .
           target: panel-release
           push: true
           tags: |
             ${{ env.IMAGE }}:${{ steps.ver.outputs.version }}-${{ matrix.arch }}
-          # provenance:false keeps each per-arch push a pure single-platform
-          # image. With the default (provenance on), each push becomes an OCI
-          # index carrying an `unknown/unknown` attestation entry, which
-          # imagetools create would then copy into the merged multi-arch
-          # manifest — untidy and confusing to scanners. We build a clean
-          # 2-entry (amd64 + arm64) manifest instead.
+          # provenance:false keeps the push a pure single-platform image.
+          # With the default (provenance on), the push becomes an OCI index
+          # carrying an `unknown/unknown` attestation entry, which `imagetools
+          # create` would then copy into the published tag — untidy and
+          # confusing to scanners. fork-only (imrelax): amd64 only.
           provenance: false
           # scope per arch so the two matrix legs don't clobber each other's
           # BuildKit cache (the gha backend defaults to a single shared scope).
@@ -175,7 +171,7 @@ jobs:
           cache-to: type=gha,mode=max,scope=panel-${{ matrix.arch }}
 
   publish-manifest:
-    name: Merge multi-arch manifest
+    name: Publish version tag
     needs: build-and-push
     runs-on: ubuntu-latest
     permissions:
@@ -201,26 +197,24 @@ jobs:
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
 
       - name: Log in to GHCR
-        uses: docker/login-action@v3
+        uses: docker/login-action@v4
         with:
           registry: ${{ env.REGISTRY }}
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Merge per-arch images into manifest
+      - name: Publish version tag for the amd64 image
         run: |
           VERSION="${{ steps.ver.outputs.version }}"
           IMAGE="${{ env.IMAGE }}"
-          echo "Creating multi-arch manifest for $IMAGE:$VERSION"
+          echo "Publishing $IMAGE:$VERSION from $IMAGE:${VERSION}-amd64"
           docker buildx imagetools create -t "$IMAGE:$VERSION" \
-            "$IMAGE:${VERSION}-amd64" \
-            "$IMAGE:${VERSION}-arm64"
-          echo "::notice::Multi-arch manifest $IMAGE:$VERSION created"
+            "$IMAGE:${VERSION}-amd64"
+          echo "::notice::Version tag $IMAGE:$VERSION created (linux/amd64 only)"
 
-  # Post-release verification: inspect the manifest and confirm it contains
-  # both architectures. This is the panel equivalent of node-release.yml's
-  # `verify` job — without it, a broken arm64 leg could leave CI green
-  # while the manifest is incomplete.
+  # Post-release verification: inspect the published tag and confirm it is
+  # linux/amd64. fork-only (imrelax): the arm64 leg is gone, so only amd64
+  # is checked.
   verify:
     name: Verify manifest
     needs: publish-manifest
@@ -248,21 +242,20 @@ jobs:
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
 
       - name: Log in to GHCR
-        uses: docker/login-action@v3
+        uses: docker/login-action@v4
         with:
           registry: ${{ env.REGISTRY }}
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Inspect manifest for both architectures
+      - name: Inspect published image platform
         run: |
           VERSION="${{ steps.ver.outputs.version }}"
           IMAGE="${{ env.IMAGE }}"
           OUTPUT=$(docker buildx imagetools inspect "$IMAGE:$VERSION" 2>&1)
           echo "$OUTPUT"
-          echo "$OUTPUT" | grep -q "linux/amd64"  || { echo "::error::Manifest missing linux/amd64"; exit 1; }
-          echo "$OUTPUT" | grep -q "linux/arm64"   || { echo "::error::Manifest missing linux/arm64"; exit 1; }
-          echo "::notice::Manifest verified: both linux/amd64 and linux/arm64 present."
+          echo "$OUTPUT" | grep -q "linux/amd64"  || { echo "::error::Image missing linux/amd64"; exit 1; }
+          echo "::notice::Image verified: linux/amd64 present."
 
   # v1.2.12: move :latest only AFTER verify passes (it used to be promoted in
   # publish-manifest, before verification). Same gate as node-release.yml. The
@@ -295,7 +288,7 @@ jobs:
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
 
       - name: Log in to GHCR
-        uses: docker/login-action@v3
+        uses: docker/login-action@v4
         with:
           registry: ${{ env.REGISTRY }}
           username: ${{ github.actor }}
@@ -325,7 +318,7 @@ jobs:
       contents: write
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Determine version
         id: ver
@@ -357,7 +350,7 @@ jobs:
           cat RELEASE_BODY.md
 
       - name: Create panel GitHub Release
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           tag_name: ${{ steps.ver.outputs.tag }}
           name: ${{ steps.ver.outputs.tag }}
