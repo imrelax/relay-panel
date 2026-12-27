@@ -8,7 +8,7 @@ import { useIsMobile } from '../hooks/useIsMobile';
 import { useSeriesPick } from '../hooks/useSeriesPick';
 import SeriesPicker from './SeriesPicker';
 import { meanOf, rankByScore } from '../utils/seriesPick';
-import { LINE_LEGEND_ITEM, LINE_WIDTH, parseUtcBucket, SERIES_COLORS_LIGHT } from '../utils/trafficBuckets';
+import { LINE_LEGEND_ITEM, LINE_WIDTH, parseUtcBucket, RELAY_BLUE_SERIES_COLORS } from '../utils/trafficBuckets';
 import type { Metric } from '../utils/nodeMetrics';
 import { formatMetric, multiNodeGroupNames, seriesName } from '../utils/nodeMetrics';
 
@@ -175,7 +175,7 @@ export default function NodeMetricsChart() {
             xField="label"
             yField="value"
             colorField="node"
-            scale={{ color: pick.needsPicker ? { domain: pick.shown, range: SERIES_COLORS_LIGHT } : { range: SERIES_COLORS_LIGHT } }}
+            scale={{ color: pick.needsPicker ? { domain: pick.shown, range: RELAY_BLUE_SERIES_COLORS } : { range: RELAY_BLUE_SERIES_COLORS } }}
             style={{ lineWidth: LINE_WIDTH }}
             legend={{ color: { position: 'top', layout: { justifyContent: 'flex-end' }, ...LINE_LEGEND_ITEM } }}
             axis={{

@@ -1,4 +1,4 @@
-import { Layout, Menu, Button, Space, Typography, Segmented, Modal, Form, Input, message, Spin, Badge, Tooltip, Drawer, Dropdown } from 'antd';
+import { Layout, Menu, Button, Space, Typography, Segmented, Modal, Form, Input, message, Spin, Badge, Drawer, Dropdown } from 'antd';
 import type { MenuProps } from 'antd';
 import { Outlet, useNavigate, useLocation } from 'react-router-dom';
 import { useEffect, useState, Suspense } from 'react';
@@ -19,6 +19,11 @@ import {
   TeamOutlined,
   NotificationOutlined,
   GithubOutlined,
+  DownOutlined,
+  DollarOutlined,
+  GiftOutlined,
+  GlobalOutlined,
+  FileSearchOutlined,
 } from '@ant-design/icons';
 import { useI18n } from '../i18n/context';
 import api from '../api/client';
@@ -28,6 +33,7 @@ import { useSite } from '../hooks/useSite';
 import { useAnnouncementBadge } from '../hooks/useAnnouncementBadge';
 import { useIsMobile } from '../hooks/useIsMobile';
 import { makePasswordValidator } from '../utils/password';
+import RelayLogo from '../components/RelayLogo';
 
 const { Sider, Content, Header } = Layout;
 const { Text } = Typography;
@@ -51,17 +57,16 @@ export default function MainLayout() {
   const [siderCollapsed, setSiderCollapsed] = useState(false);
 
   // v0.4.11 PR2: role-based navigation.
-  // Admin: Dashboard → 个人中心, 转发规则, 设备分组, 节点状态, 隧道配置, 用户管理, 系统设置
+  // Admin: Dashboard → rules/nodes/network/groups → personal center/shop → billing/system
   // Regular: 个人中心, 我的规则, 可用节点
   // v1.0.7: 仪表盘 (/) is admin-only — the regular-user dashboard was removed
   // (redirects to /account), so regular users no longer get this menu entry.
   const dashboardItem = { key: '/', icon: <DashboardOutlined />, label: t('dashboard') };
-  const sharedItems = [
-    { key: '/account', icon: <UserOutlined />, label: t('personalCenter') },
-    { key: '/shop', icon: <ShoppingOutlined />, label: t('shop') },
-    { key: '/rules', icon: <ApiOutlined />, label: t('myRules') },
-    { key: '/nodes', icon: <CloudServerOutlined />, label: t('availableNodes') },
-  ];
+  const personalCenterItem = { key: '/account', icon: <UserOutlined />, label: t('personalCenter') };
+  const shopItem = { key: '/shop', icon: <ShoppingOutlined />, label: t('shop') };
+  const rulesItem = { key: '/rules', icon: <ApiOutlined />, label: t('myRules') };
+  const nodesItem = { key: '/nodes', icon: <CloudServerOutlined />, label: t('availableNodes') };
+  const sharedItems = [personalCenterItem, shopItem, rulesItem, nodesItem];
   // v1.2.4: the admin list had grown to seven top-level entries. Grouped into
   // two submenus by what they ARE, not just to shorten the list:
   //
@@ -72,16 +77,16 @@ export default function MainLayout() {
   // codes is a routine task, and burying a daily CRUD page inside "system
   // settings" costs a click every time and misfiles it besides.
   const billingChildren = [
-    { key: '/users', label: t('users') },
-    { key: '/plans', label: t('planManagement') },
-    { key: '/redeem-codes', label: t('redeemCodes') },
+    { key: '/users', icon: <TeamOutlined />, label: t('users') },
+    { key: '/plans', icon: <DollarOutlined />, label: t('planManagement') },
+    { key: '/redeem-codes', icon: <GiftOutlined />, label: t('redeemCodes') },
   ];
   const systemChildren = [
-    { key: '/site-settings', label: t('siteSettings') },
-    { key: '/settings', label: t('basicSettings') },
-    { key: '/notify-settings', label: t('notifySettings') },
-    { key: '/announcement-admin', label: t('announcementAdmin') },
-    { key: '/audit-log', label: t('auditLog') },
+    { key: '/site-settings', icon: <GlobalOutlined />, label: t('siteSettings') },
+    { key: '/settings', icon: <SettingOutlined />, label: t('basicSettings') },
+    { key: '/notify-settings', icon: <NotificationOutlined />, label: t('notifySettings') },
+    { key: '/announcement-admin', icon: <NotificationOutlined />, label: t('announcementAdmin') },
+    { key: '/audit-log', icon: <FileSearchOutlined />, label: t('auditLog') },
   ];
   const adminOnlyItems = [
     { key: '/latency', icon: <RadarChartOutlined />, label: t('networkMonitor') },
@@ -100,7 +105,7 @@ export default function MainLayout() {
     },
   ];
   const menuItems = isAdmin
-    ? [dashboardItem, ...sharedItems, ...adminOnlyItems]
+    ? [dashboardItem, rulesItem, nodesItem, ...adminOnlyItems.slice(0, 2), personalCenterItem, shopItem, ...adminOnlyItems.slice(2)]
     : sharedItems;
 
   // Expand whichever group holds the current page. Synced with route changes
@@ -156,31 +161,7 @@ export default function MainLayout() {
   };
 
   const brand = site.site_name || t('brand');
-  const brandMark = (size = 24) => (
-    <svg
-      aria-hidden="true"
-      width={size}
-      height={size}
-      viewBox="0 0 64 64"
-      fill="none"
-      style={{ flexShrink: 0 }}
-    >
-      <defs>
-        <linearGradient id="rp-logo-grad" x1="8" y1="5" x2="57" y2="61" gradientUnits="userSpaceOnUse">
-          <stop stopColor="#818CF8" />
-          <stop offset="1" stopColor="#4F46E5" />
-        </linearGradient>
-      </defs>
-      <rect x="3" y="3" width="58" height="58" rx="16" fill="url(#rp-logo-grad)" />
-      <path
-        d="M15 23h27m0 0-7-7m7 7-7 7M49 41H22m0 0 7 7m-7-7 7-7"
-        stroke="#FFFFFF"
-        strokeWidth="6"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
+  const brandMark = (size = 28) => <RelayLogo size={size} />;
 
   // The drawer and the sider keep an operator's long site name inside their
   // 52px: a margin each side, at most two lines, then an ellipsis (full name
@@ -194,7 +175,7 @@ export default function MainLayout() {
       padding: collapsed ? '0 4px' : '0 18px',
       borderBottom: '1px solid var(--rp-sidebar-border, var(--rp-border))',
       marginBottom: 6,
-      color: '#09090b', fontSize: collapsed ? 13 : 17, fontWeight: 600, letterSpacing: collapsed ? 0 : -0.2,
+      color: 'var(--rp-text)', fontSize: collapsed ? 13 : 17, fontWeight: 600, letterSpacing: collapsed ? 0 : -0.2,
     }}>
       {!collapsed && brandMark(24)}
       <span style={{
@@ -298,7 +279,7 @@ export default function MainLayout() {
           collapsible
           collapsed={siderCollapsed}
           breakpoint="lg"
-          width={224}
+          width={248}
           onCollapse={(collapsed) => setSiderCollapsed(collapsed)}
           style={{
             background: 'var(--rp-sidebar-bg)',
@@ -310,7 +291,7 @@ export default function MainLayout() {
         </Sider>
       )}
       <Layout>
-        <Header style={{
+        <Header className="rp-app-header" style={{
           position: 'sticky', top: 0, zIndex: 100,
           background: 'rgba(255, 255, 255, 0.88)',
           backdropFilter: 'blur(12px)',
@@ -344,11 +325,12 @@ export default function MainLayout() {
                   </Text>
                 )}
               </div>
-              <Space size={12}>
+              <Space className="rp-header-actions" size={8}>
                 <Badge dot={unread} offset={[-4, 2]}>
                   <Button
-                    type="text"
-                    size="small"
+                    className="rp-header-announcement"
+                    type="default"
+                    size="middle"
                     icon={<NotificationOutlined />}
                     onClick={() => navigate('/announcements')}
                   >
@@ -356,6 +338,7 @@ export default function MainLayout() {
                   </Button>
                 </Badge>
                 <Segmented
+                  className="rp-header-language"
                   size="small"
                   value={lang}
                   onChange={(v) => setLang(v as 'zh-CN' | 'en-US')}
@@ -364,31 +347,14 @@ export default function MainLayout() {
                     { value: 'en-US', label: t('langEnUS') },
                   ]}
                 />
-                <Tooltip title="GitHub">
-                  <Button
-                    type="text"
-                    size="small"
-                    icon={<GithubOutlined />}
-                    href="https://github.com/MoeShinX/relay-panel"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label="GitHub"
-                  />
-                </Tooltip>
                 <Dropdown menu={{ items: userMenuItems, onClick: onUserMenu }} trigger={['click']} placement="bottomRight">
                   <button type="button" className="rp-user-pill">
                     <span className="rp-user-avatar">{userInitial}</span>
-                    <span>{user?.username || (isAdmin ? t('admin') : t('user'))}</span>
-                    <span style={{
-                      fontSize: 11,
-                      padding: '1px 6px',
-                      borderRadius: 999,
-                      background: '#f4f4f5',
-                      color: '#52525b',
-                      border: '1px solid #e4e4e7',
-                    }}>
+                    <span className="rp-user-name">{user?.username || (isAdmin ? t('admin') : t('user'))}</span>
+                    <span className="rp-user-role">
                       {isAdmin ? t('admin') : t('user')}
                     </span>
+                    <DownOutlined className="rp-user-chevron" />
                   </button>
                 </Dropdown>
               </Space>

@@ -22,7 +22,7 @@ export interface TrafficPoint {
  *
  * Red is left out on purpose: it is reserved for status (the latency charts'
  * loss markers, error states) and must never double as "series N". Tableau's
- * red slot is taken by olive instead. Violet stays out too.
+ * red slot is taken by olive instead. The panel palette stays in the blue/cyan family.
  *
  * A few steps sit below 3:1 against the surface; the legend and tooltip provide
  * the relief — identity is never carried by color alone here.
@@ -31,13 +31,29 @@ export const SERIES_COLORS_LIGHT = [
   '#4e79a7', // blue
   '#f28e2b', // orange
   '#59a14f', // green
-  '#b07aa1', // mauve
+  '#62a9c8', // sky blue
   '#76b7b2', // teal
   '#edc948', // yellow
   '#ff9da7', // pink
   '#9c755f', // brown
   '#79706e', // grey
   '#bcbd22', // olive
+];
+
+/** Calm blue/cyan palette reserved for the RelayPanel dashboard charts. The
+ *  neighboring hues keep the charts inside the blue-white UI while the legend
+ *  still makes stacked rules and per-node lines easy to tell apart. */
+export const RELAY_BLUE_SERIES_COLORS = [
+  '#286bd0',
+  '#45a3d3',
+  '#4b86c6',
+  '#36a6b5',
+  '#708fd0',
+  '#58b7c4',
+  '#3e79b5',
+  '#78b4d8',
+  '#5577ad',
+  '#4a9c9a',
 ];
 
 /** The same hues on the dark surface (they hold up there as they are). */

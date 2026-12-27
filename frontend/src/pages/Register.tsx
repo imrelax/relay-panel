@@ -94,11 +94,11 @@ export default function Register() {
       <Card className="rp-auth-card">
         <div style={{ textAlign: 'center', marginBottom: 28 }}>
           <div style={{ margin: '0 auto 14px', width: 44, height: 44, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-            <svg aria-hidden="true" width="44" height="44" viewBox="0 0 64 64" fill="none" style={{ filter: 'drop-shadow(0 6px 14px rgba(79, 70, 229, 0.22))' }}>
+            <svg aria-hidden="true" width="44" height="44" viewBox="0 0 64 64" fill="none" style={{ filter: 'drop-shadow(0 6px 14px rgba(47, 110, 203, 0.18))' }}>
               <defs>
                 <linearGradient id="rp-reg-logo" x1="8" y1="5" x2="57" y2="61" gradientUnits="userSpaceOnUse">
-                  <stop stopColor="#818CF8" />
-                  <stop offset="1" stopColor="#4F46E5" />
+                  <stop stopColor="#48a0ec" />
+                  <stop offset="1" stopColor="#2464c5" />
                 </linearGradient>
               </defs>
               <rect x="3" y="3" width="58" height="58" rx="16" fill="url(#rp-reg-logo)" />

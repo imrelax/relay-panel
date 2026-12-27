@@ -2,8 +2,8 @@ import { describe, expect, it, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, act } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 
-// Mock the api client before importing the page. Dashboard calls /admin/users,
-// /rules, /groups, /nodes, and /system/version.
+// Mock the api client before importing the page. Dashboard calls /rules,
+// /groups, /nodes, daily traffic history, and /system/version.
 const { mockGet } = vi.hoisted(() => ({ mockGet: vi.fn() }));
 const { mockNavigate } = vi.hoisted(() => ({ mockNavigate: vi.fn() }));
 
@@ -41,10 +41,10 @@ afterEach(() => {
  *  missed mock is loud rather than silently swallowed. */
 function mockAll(nodes: NodeStatus[], rules: unknown[] = [{}]) {
   mockGet.mockImplementation((url: string) => {
-    if (url === '/admin/users') return Promise.resolve(ok([{}]));
     if (url === '/rules') return Promise.resolve(ok(rules));
     if (url === '/groups') return Promise.resolve(ok([{}]));
     if (url === '/nodes') return Promise.resolve(ok(nodes));
+    if (url === '/stats/traffic?range=1d') return Promise.resolve(ok({ granularity: 'hour', since: '2026-12-27 00:00:00', buckets: [] }));
     if (url === '/system/version') {
       return Promise.resolve({ current_version: '0.4.17', latest_version: '', has_update: false, is_outdated: false, release_url: '', release_notes: '', published_at: '', check_failed: false, error_message: '' });
     }
@@ -151,7 +151,10 @@ describe('Dashboard fleet summary', () => {
     renderDashboard();
     await flush();
     const summary = screen.getByTestId('fleet-summary');
-    expect(summary).toHaveTextContent('onlineNodesOfTotal');
+    // The online/total figure now lives in the KPI card, so the auxiliary line
+    // only carries the update time and avoids printing the same ratio twice.
+    expect(summary).not.toHaveTextContent('onlineNodesOfTotal');
+    expect(summary).toHaveTextContent('nodeStatusSummaryUpdated');
     expect(summary).toHaveTextContent('nodeStatusSummaryOffline');
     expect(screen.getByTestId('fleet-offline')).toHaveTextContent('nodeStatusSummaryOffline');
   });
@@ -177,9 +180,9 @@ describe('Dashboard fleet summary', () => {
   it('keeps the previous figures and their time when a later read fails', async () => {
     let fail = false;
     mockGet.mockImplementation((url: string) => {
-      if (url === '/admin/users') return Promise.resolve(ok([{}]));
       if (url === '/rules') return Promise.resolve(ok([{}]));
       if (url === '/groups') return Promise.resolve(ok([{}]));
+      if (url === '/stats/traffic?range=1d') return Promise.resolve(ok({ granularity: 'hour', since: '2026-12-27 00:00:00', buckets: [] }));
       if (url === '/nodes') {
         if (fail) return Promise.reject(new Error('boom'));
         return Promise.resolve(ok([ns(1, { node_id: 'a', online: true }), ns(1, { node_id: 'b', online: false })]));
@@ -199,7 +202,7 @@ describe('Dashboard fleet summary', () => {
 
     // Same counts (not zeroed) and the SAME timestamp — a failed refresh must
     // not look like a fresh one.
-    expect(screen.getByTestId('fleet-summary')).toHaveTextContent('onlineNodesOfTotal');
+    expect(screen.getByTestId('fleet-summary')).not.toHaveTextContent('onlineNodesOfTotal');
     expect(screen.getByTestId('fleet-updated')).toHaveTextContent('nodeStatusSummaryStale');
     expect(screen.getByTestId('fleet-updated').textContent).toContain(
       (before ?? '').replace('nodeStatusSummaryUpdated', ''),

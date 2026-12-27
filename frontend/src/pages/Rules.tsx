@@ -1,4 +1,4 @@
-import { AutoComplete, Table, Button, Modal, Form, Input, InputNumber, Select, Space, message, Popconfirm, Tag, Alert, Typography, Dropdown, Switch, Tabs, Spin, Tooltip } from 'antd';
+import { AutoComplete, Table, Button, Modal, Form, Input, InputNumber, Select, Space, message, Popconfirm, Tag, Alert, Typography, Dropdown, Switch, Tabs, Spin, Tooltip, Card, Checkbox, Pagination } from 'antd';
 import type { MenuProps } from 'antd';
 import { PlusOutlined, ReloadOutlined, EditOutlined, ApiOutlined, CopyOutlined, DownloadOutlined, UploadOutlined, PauseCircleOutlined, PlayCircleOutlined, DeleteOutlined, ArrowUpOutlined, ArrowDownOutlined, MedicineBoxOutlined, QuestionCircleOutlined, ThunderboltOutlined, SearchOutlined, CheckCircleFilled, CloseCircleFilled, TagOutlined } from '@ant-design/icons';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -7,7 +7,7 @@ import api from '../api/client';
 import type { ApiEnvelope, ForwardRule, DeviceGroup, User, UserSelf, RuleTargetInput, DiagnoseResponse, NodeDiagnoseStatus, DiagnoseTargetResult, SharedGroupSummary, RestartResponse } from '../api/types';
 import { MAX_RULE_CATEGORY_LEN, MIN_AUTO_RESTART_MINUTES } from '../api/types';
 import { useI18n } from '../i18n/context';
-import { useTableScroll } from '../hooks/useIsMobile';
+import { useIsMobile, useTableScroll } from '../hooks/useIsMobile';
 import { formatBytes } from '../utils/format';
 import { useAuth } from '../auth/useAuth';
 import HostSummary from '../components/HostSummary';
@@ -101,12 +101,15 @@ function storedRulePageSize(): number {
 export default function Rules() {
   const { t } = useI18n();
   const tableScroll = useTableScroll();
+  const isMobile = useIsMobile();
   // v1.2.15: the table was given pageSize 20 as a fixed prop, so picking 100
   // in the size changer did nothing. The size is state now (remembered), and
   // up to 500 a page.
   const [rulePageSize, setRulePageSize] = useState<number>(storedRulePageSize);
+  const [mobileRulePage, setMobileRulePage] = useState(1);
   const changeRulePageSize = (size: number) => {
     setRulePageSize(size);
+    setMobileRulePage(1);
     try { localStorage.setItem(RULE_PAGE_SIZE_KEY, String(size)); } catch { /* private mode */ }
   };
   const { isAdmin, user } = useAuth();
@@ -372,6 +375,11 @@ export default function Rules() {
       );
     });
   }, [rules, selectedGroup, selectedCategory, ruleSearch]);
+  const mobileRules = useMemo(() => {
+    const start = (mobileRulePage - 1) * rulePageSize;
+    return visibleRules.slice(start, start + rulePageSize);
+  }, [visibleRules, mobileRulePage, rulePageSize]);
+  useEffect(() => { setMobileRulePage(1); }, [ruleSearch, selectedGroup, selectedCategory]);
 
   const handleCreate = async (values: {
     name: string; category?: string; listen_port: number | null; protocol: string;
@@ -966,8 +974,8 @@ const IMPORT_DEFAULTS = {
   };
 
   const protoTags = (p: string) => {
-    if (p === 'tcp_udp') return <><Tag color="blue">TCP</Tag><Tag color="purple">UDP</Tag></>;
-    if (p === 'udp') return <Tag color="purple">UDP</Tag>;
+    if (p === 'tcp_udp') return <><Tag color="blue">TCP</Tag><Tag color="cyan">UDP</Tag></>;
+    if (p === 'udp') return <Tag color="cyan">UDP</Tag>;
     return <Tag color="blue">TCP</Tag>;
   };
 
@@ -1096,7 +1104,7 @@ const IMPORT_DEFAULTS = {
       title: t('traffic'), dataIndex: 'traffic_used', key: 'traffic_used',
       sorter: (a: ForwardRule, b: ForwardRule) => (a.traffic_used ?? 0) - (b.traffic_used ?? 0),
       render: (v: number) => (
-        <span className="rp-mono" style={{ whiteSpace: 'nowrap', color: v > 0 ? '#0f766e' : 'var(--rp-text-tertiary)' }}>
+        <span className="rp-mono" style={{ whiteSpace: 'nowrap', color: v > 0 ? 'var(--rp-primary)' : 'var(--rp-text-tertiary)' }}>
           {formatBytes(v)}
         </span>
       ),
@@ -1559,17 +1567,78 @@ const IMPORT_DEFAULTS = {
           </Button>
         </div>
       )}
-      <Table
-        rowSelection={{ selectedRowKeys, onChange: (keys) => setSelectedRowKeys(keys as number[]) }}
-        dataSource={visibleRules} columns={columns} rowKey="id" loading={loading}
-        pagination={{
-          pageSize: rulePageSize,
-          pageSizeOptions: RULE_PAGE_SIZES,
-          showSizeChanger: true,
-          onChange: (_page, size) => { if (size !== rulePageSize) changeRulePageSize(size); },
-        }}
-        scroll={tableScroll}
-      />
+      {isMobile ? (
+        <div className="rp-rule-card-list" aria-label={t('forwardRules')}>
+          {loading && visibleRules.length === 0 ? <Spin /> : visibleRules.length === 0 ? (
+            <div className="rp-rule-card-empty">{t('noRules')}</div>
+          ) : mobileRules.map((r) => {
+            const group = groupInfo.get(r.device_group_in);
+            const listenHost = splitHosts(group?.connect_host)[0];
+            const listenAddress = listenHost ? formatTargetHostPort(listenHost, r.listen_port) : t('notConfigured');
+            const isSelected = selectedRowKeys.includes(r.id);
+            return (
+              <Card key={r.id} size="small" className="rp-rule-card">
+                <div className="rp-rule-card-heading">
+                  <div className="rp-rule-card-name-wrap">
+                    <Checkbox
+                      checked={isSelected}
+                      aria-label={`${t('select')} ${r.name}`}
+                      onChange={(event) => setSelectedRowKeys((current) => event.target.checked ? [...current, r.id] : current.filter((id) => id !== r.id))}
+                    />
+                    <span className="rp-rule-card-id">#{r.id}</span>
+                    <Text strong className="rp-rule-card-name">{r.name}</Text>
+                  </div>
+                  <div className="rp-rule-card-state">
+                    {r.paused ? <Tag color="red">{t('paused')}</Tag> : ruleOverQuota(r) ? <Tag color="orange">{t('quotaExhausted')}</Tag> : <Tag color="green">{t('active')}</Tag>}
+                  </div>
+                </div>
+                <div className="rp-rule-card-badges">
+                  {group ? <Tag color="cyan">{group.name}</Tag> : <Tag>{t('unknownGroup')} (#{r.device_group_in})</Tag>}
+                  {r.category?.trim() ? <Tag>{r.category.trim()}</Tag> : null}
+                  {protoTags(r.protocol)}
+                  {r.proxy_protocol_send && r.proxy_protocol_send !== 'off' && <Tag color="geekblue">{t('ppTagSend').replace('{v}', r.proxy_protocol_send)}</Tag>}
+                  {r.proxy_protocol_accept && <Tag color="geekblue">{t('ppTagAccept')}</Tag>}
+                </div>
+                <div className="rp-rule-card-details">
+                  <div><span>{t('listenIp')}</span><strong title={listenAddress}>{listenAddress}</strong></div>
+                  <div><span>{t('listenPort')}</span><strong><span className="rp-port-pill">{r.listen_port}</span></strong></div>
+                  <div><span>{t('target')}</span><strong title={targetSummary(r)}>{targetSummary(r)}</strong></div>
+                  <div><span>{t('owner')}</span><strong>{userMap.get(r.uid) ?? `#${r.uid}`}</strong></div>
+                  <div><span>{t('traffic')}</span><strong className="rp-mono">{formatBytes(r.traffic_used ?? 0)}</strong></div>
+                </div>
+                <div className="rp-rule-card-actions">
+                  <Button size="small" icon={r.paused ? <PlayCircleOutlined /> : <PauseCircleOutlined />} aria-label={`${r.paused ? t('resume') : t('pause')} ${r.name}`} onClick={() => handleTogglePause(r)}>{r.paused ? t('resume') : t('pause')}</Button>
+                  <Button size="small" icon={<EditOutlined />} aria-label={`${t('edit')} ${r.name}`} onClick={() => handleEdit(r)}>{t('edit')}</Button>
+                  <Button size="small" icon={<CopyOutlined />} aria-label={`${t('copy')} ${r.name}`} onClick={() => handleCopy(r)}>{t('copy')}</Button>
+                  <Button size="small" icon={<MedicineBoxOutlined />} disabled={r.protocol === 'udp'} aria-label={`${t('diagnose')} ${r.name}`} onClick={() => handleDiagnose(r)}>{t('diagnose')}</Button>
+                  <Popconfirm title={t('restartConfirmTitle')} description={t('restartConfirmDesc')} onConfirm={() => handleRestart(r)} okButtonProps={{ danger: true }} disabled={r.paused}>
+                    <Button size="small" icon={<ThunderboltOutlined />} disabled={r.paused} aria-label={`${t('restart')} ${r.name}`}>{t('restart')}</Button>
+                  </Popconfirm>
+                  <Popconfirm title={t('deleteRuleConfirm')} onConfirm={() => handleDelete(r.id)}>
+                    <Button danger size="small" icon={<DeleteOutlined />} aria-label={`${t('delete')} ${r.name}`}>{t('delete')}</Button>
+                  </Popconfirm>
+                </div>
+              </Card>
+            );
+          })}
+          {visibleRules.length > 0 && <div className="rp-rule-card-pagination">
+            <Pagination current={mobileRulePage} pageSize={rulePageSize} total={visibleRules.length} size="small" showSizeChanger={false} onChange={setMobileRulePage} />
+            <Select size="small" value={rulePageSize} options={RULE_PAGE_SIZES.map((size) => ({ value: size, label: String(size) }))} onChange={changeRulePageSize} />
+          </div>}
+        </div>
+      ) : (
+        <Table
+          rowSelection={{ selectedRowKeys, onChange: (keys) => setSelectedRowKeys(keys as number[]) }}
+          dataSource={visibleRules} columns={columns} rowKey="id" loading={loading}
+          pagination={{
+            pageSize: rulePageSize,
+            pageSizeOptions: RULE_PAGE_SIZES,
+            showSizeChanger: true,
+            onChange: (_page, size) => { if (size !== rulePageSize) changeRulePageSize(size); },
+          }}
+          scroll={tableScroll}
+        />
+      )}
 
       <Modal title={t('addRule')} open={createOpen} onCancel={() => setCreateOpen(false)} onOk={() => createForm.submit()} okText={t('create')} cancelText={t('cancel')} width={620}>
         <Form form={createForm} onFinish={handleCreate} onFinishFailed={onSaveFailed(setCreateTab)} layout="vertical" className="rp-rule-form">

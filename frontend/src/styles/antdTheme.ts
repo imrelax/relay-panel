@@ -1,30 +1,29 @@
 import type { ThemeConfig } from 'antd';
 
-// RelayPanel — "雾感丁香紫 / Soft Muted Lavender + Light Zinc".
-// Integrated light zinc sidebar (#f3f3f5), crisp white elevated surfaces,
-// soft lavender primary accent (#6c5dd8; white text on it is about 5:1).
+// RelayPanel — "雾蓝 / Mist Blue".
+// Pale blue navigation and page canvas, white cards, and a consistent panel-blue accent.
 export const rpTheme: ThemeConfig = {
   token: {
-    colorPrimary: '#6c5dd8',
-    colorInfo: '#6c5dd8',
-    colorInfoBg: '#f6f5fd',
-    colorInfoBorder: '#e2defb',
+    colorPrimary: '#2f6ecb',
+    colorInfo: '#2f6ecb',
+    colorInfoBg: '#edf4ff',
+    colorInfoBorder: '#cbdcf4',
     colorSuccess: '#059669',
     colorWarning: '#d97706',
     colorError: '#e11d48',
-    colorLink: '#5b4cc4',
-    colorLinkHover: '#4c3db0',
+    colorLink: '#2866bc',
+    colorLinkHover: '#2058a8',
     borderRadius: 8,
     borderRadiusSM: 6,
     borderRadiusLG: 12,
-    colorBgLayout: '#f6f6f7',
+    colorBgLayout: '#f1f6fd',
     colorBgContainer: '#ffffff',
-    colorText: '#09090b',
-    colorTextSecondary: '#52525b',
-    colorTextTertiary: '#71717a',
-    colorTextDescription: '#52525b',
-    colorBorder: '#e4e4e7',
-    colorBorderSecondary: '#ececee',
+    colorText: '#172b47',
+    colorTextSecondary: '#53677f',
+    colorTextTertiary: '#7e90a7',
+    colorTextDescription: '#53677f',
+    colorBorder: '#dce6f2',
+    colorBorderSecondary: '#e6edf6',
     fontWeightStrong: 500,
     fontFamily:
       '-apple-system, BlinkMacSystemFont, "Segoe UI Variable Text", "Segoe UI", ' +
@@ -38,16 +37,16 @@ export const rpTheme: ThemeConfig = {
     Menu: {
       itemBg: 'transparent',
       subMenuItemBg: 'transparent',
-      itemColor: '#27272a',
-      itemHoverColor: '#09090b',
-      itemHoverBg: 'rgba(24, 24, 27, 0.06)',
-      itemSelectedBg: '#ffffff',
-      itemSelectedColor: '#09090b',
+      itemColor: '#334b67',
+      itemHoverColor: '#245fae',
+      itemHoverBg: '#e7f1fe',
+      itemSelectedBg: '#dfeeff',
+      itemSelectedColor: '#205fb5',
       activeBarBorderWidth: 0,
-      itemBorderRadius: 8,
-      itemMarginInline: 10,
-      itemMarginBlock: 3,
-      itemHeight: 37,
+      itemBorderRadius: 9,
+      itemMarginInline: 12,
+      itemMarginBlock: 4,
+      itemHeight: 44,
     },
     Button: {
       primaryShadow: 'none',
@@ -61,11 +60,11 @@ export const rpTheme: ThemeConfig = {
     Input: {
       controlHeight: 34,
       controlHeightLG: 42,
-      activeShadow: '0 0 0 3px rgba(108, 93, 216, 0.14)',
+      activeShadow: '0 0 0 3px rgba(47, 110, 203, 0.14)',
     },
     InputNumber: {
       controlHeight: 34,
-      activeShadow: '0 0 0 3px rgba(108, 93, 216, 0.14)',
+      activeShadow: '0 0 0 3px rgba(47, 110, 203, 0.14)',
     },
     Select: {
       controlHeight: 34,
@@ -80,20 +79,20 @@ export const rpTheme: ThemeConfig = {
       borderRadius: 8,
     },
     Table: {
-      headerBg: '#fafafa',
-      headerColor: '#71717a',
-      rowHoverBg: '#fafafa',
-      borderColor: '#f0f0f2',
+      headerBg: '#f5f8fd',
+      headerColor: '#53677f',
+      rowHoverBg: '#f2f7fe',
+      borderColor: '#e4ebf4',
     },
     Modal: {
       borderRadiusLG: 14,
     },
     Layout: {
-      bodyBg: '#f6f6f7',
+      bodyBg: '#f1f6fd',
       headerBg: 'rgba(255, 255, 255, 0.90)',
-      siderBg: '#ecedf0',
-      triggerBg: '#ecedf0',
-      triggerColor: '#3f3f46',
+      siderBg: '#ffffff',
+      triggerBg: '#ffffff',
+      triggerColor: '#52708f',
     },
   },
 };

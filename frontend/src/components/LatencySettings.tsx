@@ -470,7 +470,7 @@ export default function LatencySettings({ groupId, copySources, onSaved, onClear
             {removedSaved ? <Text type="warning" style={{ fontSize: 12 }}>{t('latencyDeleteWarning')}</Text> : null}
           </Space>
 
-          <div style={{ marginTop: 24, paddingTop: 16, borderTop: '1px solid var(--ant-color-split, #f0f0f0)' }}>
+          <div style={{ marginTop: 24, paddingTop: 16, borderTop: '1px solid var(--ant-color-split, #e6edf6)' }}>
             <Popconfirm
               title={t('latencyClearHistoryConfirm')}
               okText={t('latencyClearHistory')}

@@ -514,9 +514,9 @@ export default function GroupLatency({
               </span>
             </div>
             <div className="rp-lat-overall-bar" aria-hidden="true">
-              {ov.goodCount > 0 && <span style={{ flex: ov.goodCount, background: '#22c55e' }} />}
-              {ov.warnCount > 0 && <span style={{ flex: ov.warnCount, background: '#f59e0b' }} />}
-              {ov.badCount > 0 && <span style={{ flex: ov.badCount, background: '#ef4444' }} />}
+              {ov.goodCount > 0 && <span style={{ flex: ov.goodCount, background: '#059669' }} />}
+              {ov.warnCount > 0 && <span style={{ flex: ov.warnCount, background: '#d97706' }} />}
+              {ov.badCount > 0 && <span style={{ flex: ov.badCount, background: '#e11d48' }} />}
             </div>
           </div>
         );
@@ -623,7 +623,7 @@ export default function GroupLatency({
                   </span>
                   {slow == null ? null : (
                     <>
-                      <span style={{ color: '#cbd5e1', fontSize: 10 }}>{' · '}</span>
+                      <span style={{ color: 'var(--rp-border-strong)', fontSize: 10 }}>{' · '}</span>
                       <span className={`rp-lat-chip${slowSeverity}`} data-testid={`latency-cell-slow-${n.node_id}-${tg.id}`}>
                         {t('latencyCardSlow')} {slow}
                       </span>
@@ -635,7 +635,7 @@ export default function GroupLatency({
                     <span
                       style={{
                         width: `${Math.max(12, Math.min(100, Math.round((c.avg / (maxByTarget.get(tg.id) || c.avg)) * 100)))}%`,
-                        background: level === 'bad' ? '#fb7185' : level === 'warn' ? '#fbbf24' : '#34d399',
+                        background: level === 'bad' ? '#fda4af' : level === 'warn' ? '#fcd34d' : '#6ee7b7',
                       }}
                     />
                   </div>
@@ -670,7 +670,7 @@ export default function GroupLatency({
           onClick={() => setFocusedNode(null)}
           className={`rp-lat-kpi-pill${activeFocusedNode == null ? ' is-focused' : ' is-muted'}`}
         >
-          <span style={{ fontWeight: 500, color: activeFocusedNode == null ? '#5b4cc4' : 'var(--rp-text-secondary)' }}>
+          <span style={{ fontWeight: 500, color: activeFocusedNode == null ? 'var(--rp-primary)' : 'var(--rp-text-secondary)' }}>
             {t('latencyCarrierAll')}
           </span>
         </button>
@@ -870,7 +870,7 @@ export default function GroupLatency({
             <span>{t('latencySnapMeasuredNoIssue')}</span>
           </div>
         ) : (
-          <div className="rp-lat-snap-main" style={{ color: '#047857', fontWeight: 500, fontSize: 14 }}>
+          <div className="rp-lat-snap-main" style={{ color: 'var(--rp-success)', fontWeight: 500, fontSize: 14 }}>
             <LevelDot level="good" />
             <span>{t('latencySnapNoIssue')}</span>
           </div>

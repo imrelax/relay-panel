@@ -24,6 +24,7 @@ const Rules = lazy(() => import('./pages/Rules'));
 const Groups = lazy(() => import('./pages/Groups'));
 const Users = lazy(() => import('./pages/Users'));
 const NodeStatus = lazy(() => import('./pages/NodeStatus'));
+const NodeDetailPage = lazy(() => import('./pages/NodeDetailPage'));
 const NodeLatency = lazy(() => import('./pages/NodeLatency'));
 const NetworkMonitor = lazy(() => import('./pages/NetworkMonitor'));
 const LegacyGroupLatencyRedirect = lazy(() =>
@@ -81,6 +82,7 @@ export const router = createBrowserRouter([
       { path: 'groups', element: <RequireAdmin><Groups /></RequireAdmin> },
       { path: 'nodes', element: <NodeStatus /> },
       { path: 'node-status', element: <NodeStatus /> },
+      { path: 'nodes/:nodeId', element: <NodeDetailPage /> },
       // Admin top-level network monitor entry (group latency comparison + group switcher).
       { path: 'latency', element: <RequireAdmin><NetworkMonitor /></RequireAdmin> },
       // v1.2.21: one node's latency to the admin's targets. Reached from the icon

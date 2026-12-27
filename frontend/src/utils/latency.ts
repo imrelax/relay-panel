@@ -67,10 +67,10 @@ export function latencyLevel(
 }
 
 export const LEVEL_COLORS: Record<LatencyLevel, string> = {
-  good: '#22c55e',
-  warn: '#f59e0b',
-  bad: '#ef4444',
-  none: '#cbd5e1',
+  good: '#059669',
+  warn: '#d97706',
+  bad: '#e11d48',
+  none: '#cbd5e9',
 };
 
 // ── Status strips ──

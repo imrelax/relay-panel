@@ -161,11 +161,11 @@ export default function Plans() {
     { title: t('name'), dataIndex: 'name', key: 'name', render: (v: string) => <Text strong>{v}</Text> },
     {
       title: t('type'), dataIndex: 'plan_type', key: 'plan_type', width: 90,
-      render: (pt: string) => <Tag color={pt === 'time' ? 'purple' : 'blue'}>{pt === 'time' ? t('planTypeTime') : t('planTypeData')}</Tag>,
+      render: (pt: string) => <Tag color={pt === 'time' ? 'cyan' : 'blue'}>{pt === 'time' ? t('planTypeTime') : t('planTypeData')}</Tag>,
     },
     {
       title: t('planTraffic'), dataIndex: 'traffic', key: 'traffic',
-      render: (v: number) => v > 0 ? <span className="rp-mono" style={{ color: '#0f766e' }}>{formatBytes(v)}</span> : <Tag color="green">{t('unlimited')}</Tag>,
+      render: (v: number) => v > 0 ? <span className="rp-mono" style={{ color: 'var(--rp-primary)' }}>{formatBytes(v)}</span> : <Tag color="green">{t('unlimited')}</Tag>,
     },
     { title: t('planMaxRules'), dataIndex: 'max_rules', key: 'max_rules', width: 90, render: (v: number) => <span className={`rp-count-pill${!v ? ' is-zero' : ''}`}>{v}</span> },
     { title: t('planDuration'), key: 'duration', width: 100, render: (_: unknown, p: Plan) => p.duration_days ? `${p.duration_days} ${t('days')}` : '-' },

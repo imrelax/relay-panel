@@ -37,7 +37,7 @@ export type ChartVariant = 'modern' | 'classic';
 
 /** Axis and grid ink of the modern look. Neutral and translucent, so it reads
  *  on any surface. */
-const INK = '#64748b';
+const INK = '#7e90a7';
 const GRID = 'rgba(148, 163, 184, 0.24)';
 
 interface Props {
@@ -230,7 +230,7 @@ function classicOptions({ plotted, names, withDate, hideLegend, tip }: Ctx) {
         type: 'point',
         data: classicLossMarkers(plotted),
         encode: { x: 'time', y: () => 0 },
-        style: { fill: '#ff4d4f', stroke: '#ff4d4f', r: 3, fillOpacity: 0.85 },
+        style: { fill: '#e11d48', stroke: '#e11d48', r: 3, fillOpacity: 0.85 },
         tooltip: false,
       },
     ],

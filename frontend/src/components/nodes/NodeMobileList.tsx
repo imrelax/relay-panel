@@ -1,11 +1,11 @@
 
-import { Typography, Button, Space, Tag, Tooltip } from 'antd';
+import { Typography, Button, Tag, Tooltip } from 'antd';
 import { CloudDownloadOutlined, CheckCircleOutlined, CloudServerOutlined } from '@ant-design/icons';
 import type { Tfn } from './types';
 import type { NodeDisplayRow } from '../../api/types';
 import { NodeResourceBar, DiskList, hasDiskList } from './NodeResourceBar';
 import { NetworkCell, cpuTooltip, memTooltip, statusTag } from './shared';
-import { formatBps, formatUptime } from '../../utils/format';
+import { formatBps, formatBytes, formatUptime } from '../../utils/format';
 import { versionRelation, versionTagColor } from '../../utils/version';
 import { resolveNodeUpgrade, type NodeUpgradeState } from './upgrade';
 import { NodeLabelCell } from './NodeLabelCell';
@@ -29,16 +29,17 @@ interface Props {
   showUpgrade?: boolean;
   /** v1.2.21: admin-only. Opens the node's latency page (see NetworkCell). */
   onOpenLatency?: (row: NodeDisplayRow) => void;
+  onDelete?: (row: NodeDisplayRow) => void;
 }
 
 /** Mobile-friendly compact list — one card per node. No wide table, no
  *  horizontal scroll. Shows: status + version + upgrade + network + speed +
  *  resource bars + uptime + a details button. */
-export function NodeMobileList({ rows, panelProtocol, latestNodeVersion = '', nodeVersionCheckFailed = false, t, openDetail, showUpgrade, onOpenLatency }: Props) {
+export function NodeMobileList({ rows, panelProtocol, latestNodeVersion = '', nodeVersionCheckFailed = false, t, openDetail, showUpgrade, onOpenLatency, onDelete }: Props) {
   const labels = { d: t('uptimeDay'), h: t('uptimeHour'), m: t('uptimeMinute'), s: t('uptimeSecond') };
 
   return (
-    <Space orientation="vertical" style={{ width: '100%' }} size={8}>
+    <div className="rp-node-card-grid">
       {rows.map((r) => {
         const isPlaceholder = !r.node_id;
         // v1.2 (PR4+PR5): the upgrade affordance mirrors the desktop ladder
@@ -53,19 +54,30 @@ export function NodeMobileList({ rows, panelProtocol, latestNodeVersion = '', no
             // v1.2.5: offline cards are greyed, same signal as the desktop
             // table's offline rows — every figure on the card is the node's
             // last report rather than a live reading.
-            className={r.online ? undefined : 'rp-node-offline-card'}
-            style={{ border: '1px solid var(--rp-border)', borderRadius: 10, padding: 12, background: r.online ? '#ffffff' : undefined }}
+            className={`rp-node-card${r.online ? '' : ' rp-node-offline-card'}`}
+            role={isPlaceholder ? undefined : 'link'}
+            tabIndex={isPlaceholder ? undefined : 0}
+            aria-label={!isPlaceholder ? `${r.label || r.group_name || `#${r.group_id}`} · ${t('resourceDetails')}` : undefined}
+            onClick={() => { if (!isPlaceholder) openDetail(r); }}
+            onKeyDown={(event) => {
+              if (event.target !== event.currentTarget) return;
+              if (!isPlaceholder && (event.key === 'Enter' || event.key === ' ')) {
+                event.preventDefault();
+                openDetail(r);
+              }
+            }}
           >
             {/* The machine's name has a line of its own: squeezed in beside the
                 status and version tags it shrank to a bare "…". */}
-            {!isPlaceholder && r.label ? (
-              <div style={{ marginBottom: 6, fontWeight: 500 }}>
-                <NodeLabelCell row={r} t={t} wide />
+            <div className="rp-node-card-heading">
+              <div className="rp-node-card-title">
+                <span className={`rp-node-card-dot ${r.online ? 'is-online' : 'is-offline'}`} />
+                {!isPlaceholder && r.label ? (
+                  <NodeLabelCell row={r} t={t} wide />
+                ) : <Typography.Text strong>{r.group_name || `#${r.group_id}`}</Typography.Text>}
+                {statusTag(r, t, panelProtocol)}
               </div>
-            ) : null}
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6, flexWrap: 'wrap', gap: 4 }}>
-              {statusTag(r, t, panelProtocol)}
-              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+              {showUpgrade ? <span className="rp-node-card-actions">
                 {/* node version tag (only when the admin upgrade view is on).
                     When the node-version check failed, render the bare version
                     with no behind-arrow (we can't vouch for any colouring). */}
@@ -82,35 +94,26 @@ export function NodeMobileList({ rows, panelProtocol, latestNodeVersion = '', no
                     t={t}
                   />
                 ) : null}
-                <Button
-                  size="small"
-                  type="link"
-                  disabled={isPlaceholder}
-                  onClick={() => openDetail(r)}
-                  aria-label={t('resourceDetails')}
-                >
-                  {t('resourceDetails')}
-                </Button>
-              </span>
+              </span> : null}
+              {onDelete && !r.online && !isPlaceholder && <Button size="small" danger onClick={(event) => { event.stopPropagation(); onDelete(r); }}>{t('delete')}</Button>}
             </div>
-            <NetworkCell row={r} t={t} onOpenLatency={onOpenLatency ? () => onOpenLatency(r) : undefined} />
+            <div className="rp-node-card-identity">
+              <span className="rp-node-card-uptime">{t('systemUptime')} {formatUptime(r.uptime, labels)}</span>
+            </div>
+            <div className="rp-node-card-network" onClick={(event) => event.stopPropagation()}><NetworkCell row={r} t={t} onOpenLatency={onOpenLatency ? () => onOpenLatency(r) : undefined} /></div>
             {/* The rate/uptime line used a hardcoded #888 (3.5:1 on white,
                 under AA) and could not be greyed further on an offline card.
                 Both now come from the theme. */}
-            <div className="rp-node-meta" style={{ fontSize: 12, marginTop: 4 }}>
-              ↑ {formatBps(r.upload_bps)} ↓ {formatBps(r.download_bps)}
-              {' · '}{t('systemUptime')}: {formatUptime(r.uptime, labels)}
-            </div>
-            <div style={{ display: 'flex', gap: 12, marginTop: 6 }}>
-              <div style={{ flex: 1 }}>
+            <div className="rp-node-card-resources">
+              <div>
                 <Text type="secondary" style={{ fontSize: 11 }}>CPU</Text>
                 <NodeResourceBar value={r.cpu} tooltip={cpuTooltip(r, t)} />
               </div>
-              <div style={{ flex: 1 }}>
+              <div>
                 <Text type="secondary" style={{ fontSize: 11 }}>{t('mem')}</Text>
                 <NodeResourceBar value={r.mem} tooltip={memTooltip(r, t)} />
               </div>
-              <div style={{ flex: 1 }}>
+              <div>
                 <Text type="secondary" style={{ fontSize: 11 }}>{t('disk')}</Text>
                 <NodeResourceBar
                   value={r.disk_usage_percent}
@@ -118,10 +121,18 @@ export function NodeMobileList({ rows, panelProtocol, latestNodeVersion = '', no
                 />
               </div>
             </div>
+            <div className="rp-node-card-traffic">
+              <div className="rp-node-card-traffic-head"><span>{t('groupTraffic')}</span><strong>{formatBytes((r.boot_upload_bytes || 0) + (r.boot_download_bytes || 0))}</strong></div>
+              <div className="rp-node-card-traffic-grid">
+                <div><small>↑ {t('dashboardUploadRate')}</small><strong>{formatBps(r.upload_bps)}</strong><span>{formatBytes(r.boot_upload_bytes)}</span></div>
+                <div><small>↓ {t('dashboardDownloadRate')}</small><strong>{formatBps(r.download_bps)}</strong><span>{formatBytes(r.boot_download_bytes)}</span></div>
+              </div>
+              <div className="rp-node-card-connections"><span>{t('connections')}</span><strong>{r.online ? r.connections || 0 : 0}</strong></div>
+            </div>
           </div>
         );
       })}
-    </Space>
+    </div>
   );
 }
 
@@ -155,7 +166,7 @@ function MobileUpgradeAffordance({
       return (
         <Tooltip title={t('nodeUpgradeLatest')}>
           <span style={tapStyle} aria-label={t('nodeUpgradeLatest')} role="img">
-            <CheckCircleOutlined style={{ color: '#52c41a' }} />
+            <CheckCircleOutlined style={{ color: '#059669' }} />
           </span>
         </Tooltip>
       );
@@ -165,7 +176,7 @@ function MobileUpgradeAffordance({
       return (
         <Tooltip title={t('nodeVersionAhead')}>
           <span style={tapStyle} aria-label={t('nodeVersionAhead')} role="img">
-            <CheckCircleOutlined style={{ color: '#52c41a' }} />
+            <CheckCircleOutlined style={{ color: '#059669' }} />
           </span>
         </Tooltip>
       );
@@ -173,7 +184,7 @@ function MobileUpgradeAffordance({
       return (
         <Tooltip title={t('nodeUpgradeDocker')}>
           <span style={tapStyle} aria-label={t('nodeUpgradeDocker')} role="img">
-            <CloudServerOutlined style={{ color: '#faad14' }} />
+            <CloudServerOutlined style={{ color: '#d97706' }} />
           </span>
         </Tooltip>
       );
@@ -181,7 +192,7 @@ function MobileUpgradeAffordance({
       return (
         <Tooltip title={t('nodeUpgradeManual')}>
           <span style={tapStyle} aria-label={t('nodeUpgradeManual')} role="img">
-            <CloudDownloadOutlined style={{ color: '#bfbfbf' }} />
+            <CloudDownloadOutlined style={{ color: '#a3b1c2' }} />
           </span>
         </Tooltip>
       );
@@ -191,7 +202,7 @@ function MobileUpgradeAffordance({
       return (
         <Tooltip title={t('nodeUpgradeTip').replace('{v}', latestNodeVersion)}>
           <span style={tapStyle} aria-label={t('nodeUpgradeTip').replace('{v}', latestNodeVersion)} role="img">
-            <CloudDownloadOutlined style={{ color: 'var(--ant-color-primary, #18181b)' }} />
+            <CloudDownloadOutlined style={{ color: 'var(--ant-color-primary, #2f6ecb)' }} />
           </span>
         </Tooltip>
       );
@@ -199,7 +210,7 @@ function MobileUpgradeAffordance({
       return (
         <Tooltip title={t('nodeUpgradeNoWs')}>
           <span style={tapStyle} aria-label={t('nodeUpgradeNoWs')} role="img">
-            <CloudDownloadOutlined style={{ color: '#bfbfbf' }} />
+            <CloudDownloadOutlined style={{ color: '#a3b1c2' }} />
           </span>
         </Tooltip>
       );
@@ -208,7 +219,7 @@ function MobileUpgradeAffordance({
       return (
         <Tooltip title={t('offline')}>
           <span style={tapStyle} aria-label={t('offline')} role="img">
-            <CloudDownloadOutlined style={{ color: '#bfbfbf' }} />
+            <CloudDownloadOutlined style={{ color: '#a3b1c2' }} />
           </span>
         </Tooltip>
       );

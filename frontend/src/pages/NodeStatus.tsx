@@ -23,7 +23,6 @@ import { useAuth } from '../auth/useAuth';
 import { useIsMobile } from '../hooks/useIsMobile';
 import { NodeGroupSection } from '../components/nodes/NodeGroupSection';
 import { SortableNodeGroupSection } from '../components/nodes/SortableNodeGroupSection';
-import { NodeDetailDrawer } from '../components/nodes/NodeDetailDrawer';
 import {
   hasGroupOrder,
   mergeVisibleOrder,
@@ -93,7 +92,6 @@ export default function NodeStatus() {
   const [latestNodeVersion, setLatestNodeVersion] = useState('');
   const [nodeVersionCheckFailed, setNodeVersionCheckFailed] = useState(false);
   const [panelProtocol, setPanelProtocol] = useState(0);
-  const [detailRow, setDetailRow] = useState<AnyNodeRow | null>(null);
   // Guards against overlapping polls: on a slow network (axios 10s timeout vs
   // 5s interval) a new tick could otherwise fire before the previous request
   // returned, stacking requests.
@@ -258,12 +256,6 @@ export default function NodeStatus() {
   // v1.2.14: every group's header sums its own online nodes; this is the same
   // sum over all of them, for the page header.
   const all = useMemo(() => (rows ? rateSummary(rows) : null), [rows]);
-  // The drawer follows the node, not the snapshot taken when it was opened, so
-  // its figures (the live rate included) keep updating while it stays open.
-  const detailCurrent = detailRow
-    ? rows?.find((r) => r.group_id === detailRow.group_id && r.node_id === detailRow.node_id) ?? detailRow
-    : null;
-
   // Drag to reorder the groups: pointer, plus keyboard (Space to pick up,
   // arrows to move, Space to drop, Escape to cancel). Enter is left out on
   // purpose: on the group header it folds the group. Hooks, so above the early
@@ -359,14 +351,16 @@ export default function NodeStatus() {
       nodeVersionCheckFailed,
       isMobile,
       t,
-      openDetail: setDetailRow,
+      openDetail: (row: NodeDisplayRow) => {
+        if (row.node_id) navigate(`/nodes/${encodeURIComponent(row.node_id)}`);
+      },
       onDelete: isAdmin ? handleDelete : undefined,
       // v1.2.21: the monitor icon beside the IP and the group header's monitor
       // button — admins only, only for a group that has latency targets, and
       // the icon only for a node that has an id (its page is keyed by it).
       onOpenLatency: isAdmin && latencyGroups.has(gid)
         ? (row: NodeDisplayRow) => {
-            if (row.node_id) navigate(`/nodes/${encodeURIComponent(row.node_id)}/latency`);
+            if (row.node_id) navigate(`/nodes/${encodeURIComponent(row.node_id)}#latency`);
           }
         : undefined,
       onOpenGroupLatency: isAdmin && latencyGroups.has(gid)
@@ -462,14 +456,6 @@ export default function NodeStatus() {
           groups.map(([gid, groupRows]) => renderSection(gid, groupRows))
         )}
       </div>
-      <NodeDetailDrawer
-        row={detailCurrent}
-        open={detailRow !== null}
-        onClose={() => setDetailRow(null)}
-        isAdmin={isAdmin}
-        panelProtocol={panelProtocol}
-        onDeleted={refresh}
-      />
     </>
   );
 }

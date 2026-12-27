@@ -202,7 +202,7 @@ export default function Shop() {
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 8, marginBottom: 6 }}>
                   <Text strong style={{ fontSize: 16 }}>{p.name}</Text>
                   <Space size={4}>
-                    {p.plan_type === 'time' ? <Tag color="purple">{t('planTypeTime')}</Tag> : <Tag color="blue">{t('planTypeData')}</Tag>}
+                    {p.plan_type === 'time' ? <Tag color="cyan">{t('planTypeTime')}</Tag> : <Tag color="blue">{t('planTypeData')}</Tag>}
                   </Space>
                 </div>
                 {p.description ? (
@@ -231,21 +231,21 @@ export default function Shop() {
 
                 <div style={{ marginBottom: 20 }}>
                   <div className="rp-plan-feature">
-                    <CheckCircleFilled style={{ color: '#6c5dd8', marginTop: 4, fontSize: 13 }} />
+                    <CheckCircleFilled style={{ color: '#2f6ecb', marginTop: 4, fontSize: 13 }} />
                     <span>{t('planTraffic')}: <Text strong>{p.traffic > 0 ? formatBytes(p.traffic) : t('unlimited')}</Text></span>
                   </div>
                   <div className="rp-plan-feature">
-                    <CheckCircleFilled style={{ color: '#6c5dd8', marginTop: 4, fontSize: 13 }} />
+                    <CheckCircleFilled style={{ color: '#2f6ecb', marginTop: 4, fontSize: 13 }} />
                     <span>{t('planMaxRules')}: <Text strong>{p.max_rules}</Text></span>
                   </div>
                   {p.duration_days > 0 && (
                     <div className="rp-plan-feature">
-                      <CheckCircleFilled style={{ color: '#6c5dd8', marginTop: 4, fontSize: 13 }} />
+                      <CheckCircleFilled style={{ color: '#2f6ecb', marginTop: 4, fontSize: 13 }} />
                       <span>{t('planDuration')}: <Text strong>{p.duration_days} {t('days')}</Text></span>
                     </div>
                   )}
                   <div className="rp-plan-feature">
-                    <CheckCircleFilled style={{ color: '#6c5dd8', marginTop: 4, fontSize: 13 }} />
+                    <CheckCircleFilled style={{ color: '#2f6ecb', marginTop: 4, fontSize: 13 }} />
                     <span>
                       {t('planGrantGroups')}:{' '}
                       {p.grant_all_groups ? (

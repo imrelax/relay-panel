@@ -4,7 +4,6 @@ import { Button, Tag, Typography, Collapse } from 'antd';
 import { ArrowUpOutlined, ArrowDownOutlined, LineChartOutlined } from '@ant-design/icons';
 import type { NodeDisplayRow } from '../../api/types';
 import type { Tfn } from './types';
-import { NodeDesktopTable } from './NodeDesktopTable';
 import { NodeMobileList } from './NodeMobileList';
 import { formatBps } from '../../utils/format';
 import { rateSummary } from './shared';
@@ -48,7 +47,7 @@ interface Props {
 /** One group block: header bar (name · ID · online/total · aggregate ↑↓) +
  *  either a desktop table or mobile list. Collapsible. A group with only a
  *  placeholder row shows "no node reporting". */
-export function NodeGroupSection({ rows, panelProtocol, latestNodeVersion, nodeVersionCheckFailed, isMobile, t, openDetail, onDelete, onOpenLatency, onOpenGroupLatency, dragHandle, dragHeaderProps, onBatchUpgraded }: Props) {
+export function NodeGroupSection({ rows, panelProtocol, latestNodeVersion, nodeVersionCheckFailed, t, openDetail, onDelete, onOpenLatency, onOpenGroupLatency, dragHandle, dragHeaderProps, onBatchUpgraded }: Props) {
   // The upgrade column / badge is the admin view, like the batch buttons.
   const showUpgrade = !!onBatchUpgraded;
   const head = rows[0];
@@ -123,7 +122,7 @@ export function NodeGroupSection({ rows, panelProtocol, latestNodeVersion, nodeV
     <div style={{ padding: '14px 18px' }}>
       <Text type="secondary">{t('noNodeReportingInGroup')}</Text>
     </div>
-  ) : isMobile ? (
+  ) : (
     <div style={{ padding: 12 }}>
       <NodeMobileList
         rows={rows}
@@ -134,10 +133,9 @@ export function NodeGroupSection({ rows, panelProtocol, latestNodeVersion, nodeV
         openDetail={openDetail}
         showUpgrade={showUpgrade}
         onOpenLatency={onOpenLatency}
+        onDelete={onDelete}
       />
     </div>
-  ) : (
-    <NodeDesktopTable rows={rows} panelProtocol={panelProtocol} latestNodeVersion={latestNodeVersion} nodeVersionCheckFailed={nodeVersionCheckFailed} t={t} openDetail={openDetail} showUpgrade={showUpgrade} onDelete={onDelete} onOpenLatency={onOpenLatency} />
   );
 
   return (

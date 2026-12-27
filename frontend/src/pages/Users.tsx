@@ -349,7 +349,7 @@ export default function Users() {
               <Progress
                 percent={pct}
                 size="small"
-                strokeColor={pct >= 90 ? '#ff4d4f' : pct >= 70 ? '#faad14' : '#52c41a'}
+                strokeColor={pct >= 90 ? '#e11d48' : pct >= 70 ? '#d97706' : '#059669'}
                 status={overQuota ? 'exception' : 'normal'}
               />
               <span style={{ fontSize: 11 }}>
@@ -644,7 +644,7 @@ export default function Users() {
         cancelText={t('cancel')}
         okButtonProps={{ danger: true }}
       >
-        <p style={{ color: '#cf1322', fontSize: 13, marginTop: 0 }}>
+        <p style={{ color: 'var(--rp-danger)', fontSize: 13, marginTop: 0 }}>
           {t('resetPasswordWarning')}
         </p>
         <Form form={resetForm} layout="vertical">

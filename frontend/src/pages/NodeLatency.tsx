@@ -60,7 +60,7 @@ const CARRIER_KEY = {
  * fixed thresholds (utils/latency.ts), and a bucket that lost every probe shows
  * as a gap with a marker rather than a zero.
  */
-export default function NodeLatency() {
+export default function NodeLatency({ embedded = false }: { embedded?: boolean } = {}) {
   const { t } = useI18n();
   const navigate = useNavigate();
   const { nodeId = '' } = useParams();
@@ -297,13 +297,13 @@ export default function NodeLatency() {
   const header = (
     <div className="rp-page-header" style={{ flexWrap: 'wrap', gap: 8 }}>
       <Space wrap size={[12, 8]}>
-        <Button icon={<ArrowLeftOutlined />} onClick={() => navigate('/nodes')}>
+        {!embedded && <Button icon={<ArrowLeftOutlined />} onClick={() => navigate('/nodes')}>
           {t('latencyBack')}
-        </Button>
-        <Title level={4} style={{ margin: 0 }} data-testid="latency-title">
+        </Button>}
+        {!embedded && <Title level={4} style={{ margin: 0 }} data-testid="latency-title">
           {t('latencyTitle')}
           {node?.name ? ` · ${node.name}` : ''}
-        </Title>
+        </Title>}
         {node?.ip ? <Text type="secondary" className="rp-mono">{node.ip}</Text> : null}
         {lastSuccessAt != null ? (
           <Text type="secondary" style={{ fontSize: 12 }} data-testid="latency-updated-at" data-time={formatClock(new Date(lastSuccessAt), true)}>
@@ -550,7 +550,7 @@ export default function NodeLatency() {
                   <span className={`rp-lat-chip${lossClass}`}>{failLabel} {formatLoss(sum?.loss)}</span>
                   {rangeSlow == null ? null : (
                     <>
-                      <span style={{ color: '#cbd5e1', fontSize: 10 }}>{' · '}</span>
+                      <span style={{ color: 'var(--rp-border-strong)', fontSize: 10 }}>{' · '}</span>
                       <span className="rp-lat-chip" data-testid={`latency-card-slow-${s.target_id}`}>
                         {t('latencyCardSlow')} {rangeSlow}
                       </span>
@@ -566,7 +566,7 @@ export default function NodeLatency() {
                           key={idx}
                           className="rp-lat-mini-slice"
                           style={{
-                            background: sl === 'none' ? '#e2e8f0' : LEVEL_COLORS[sl],
+                            background: sl === 'none' ? 'var(--rp-border)' : LEVEL_COLORS[sl],
                             height: `${miniHeights[idx] ?? 50}%`,
                           }}
                         />

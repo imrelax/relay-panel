@@ -57,8 +57,8 @@ export default function ForcePasswordChange() {
         <div style={{ textAlign: 'center', marginBottom: 20 }}>
           <div style={{
             width: 44, height: 44, margin: '0 auto 14px', borderRadius: 12,
-            background: 'linear-gradient(135deg, #f59e0b 0%, #d97706 100%)',
-            boxShadow: '0 6px 18px rgba(217, 119, 6, 0.22)',
+            background: 'var(--rp-primary)',
+            boxShadow: '0 6px 18px rgba(47, 110, 203, 0.22)',
             display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', fontSize: 20,
           }}>
             <LockOutlined />

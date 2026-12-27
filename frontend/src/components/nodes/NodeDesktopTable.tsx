@@ -102,13 +102,13 @@ export function NodeDesktopTable({ rows, panelProtocol, latestNodeVersion, nodeV
           case 'unknown':
             return <Typography.Text type="secondary">-</Typography.Text>;
           case 'latest':
-            return <Tooltip title={t('nodeUpgradeLatest')}><CheckCircleOutlined style={{ color: '#52c41a' }} /></Tooltip>;
+            return <Tooltip title={t('nodeUpgradeLatest')}><CheckCircleOutlined style={{ color: '#059669' }} /></Tooltip>;
           case 'ahead':
-            return <Tooltip title={t('nodeVersionAhead')}><CheckCircleOutlined style={{ color: '#52c41a' }} /></Tooltip>;
+            return <Tooltip title={t('nodeVersionAhead')}><CheckCircleOutlined style={{ color: '#059669' }} /></Tooltip>;
           case 'docker':
-            return <Tooltip title={t('nodeUpgradeDocker')}><CloudServerOutlined style={{ color: '#faad14' }} /></Tooltip>;
+            return <Tooltip title={t('nodeUpgradeDocker')}><CloudServerOutlined style={{ color: '#d97706' }} /></Tooltip>;
           case 'manual':
-            return <Tooltip title={t('nodeUpgradeManual')}><CloudDownloadOutlined style={{ color: '#bfbfbf' }} /></Tooltip>;
+            return <Tooltip title={t('nodeUpgradeManual')}><CloudDownloadOutlined style={{ color: '#a3b1c2' }} /></Tooltip>;
           case 'protocolIncompatible':
             return <Tag color="red">{t('protocolIncompatible')}</Tag>;
           case 'upgradeable':
@@ -117,15 +117,15 @@ export function NodeDesktopTable({ rows, panelProtocol, latestNodeVersion, nodeV
             return (
               <Tooltip title={t('nodeUpgradeTip').replace('{v}', latestNodeVersion)}>
                 <span role="img" aria-label={t('nodeUpgradeTip').replace('{v}', latestNodeVersion)}>
-                  <CloudDownloadOutlined style={{ color: 'var(--ant-color-primary, #18181b)' }} />
+                  <CloudDownloadOutlined style={{ color: 'var(--ant-color-primary, #2f6ecb)' }} />
                 </span>
               </Tooltip>
             );
           case 'noControlChannel':
-            return <Tooltip title={t('nodeUpgradeNoWs')}><CloudDownloadOutlined style={{ color: '#bfbfbf' }} /></Tooltip>;
+            return <Tooltip title={t('nodeUpgradeNoWs')}><CloudDownloadOutlined style={{ color: '#a3b1c2' }} /></Tooltip>;
           case 'offline':
           default:
-            return <Tooltip title={t('offline')}><CloudDownloadOutlined style={{ color: '#bfbfbf' }} /></Tooltip>;
+            return <Tooltip title={t('offline')}><CloudDownloadOutlined style={{ color: '#a3b1c2' }} /></Tooltip>;
         }
       },
     }] : []),
@@ -156,7 +156,7 @@ export function NodeDesktopTable({ rows, panelProtocol, latestNodeVersion, nodeV
     {
       title: `${t('uploadRate')}/${t('downloadRate')}`, key: 'rate', width: nodeDesktopColumnWidths.rate,
       render: (_: unknown, r: NodeDisplayRow) => (
-        <span className="rp-mono rp-node-throughput" style={{ color: '#18181b', fontWeight: 500 }}>
+        <span className="rp-mono rp-node-throughput" style={{ color: 'var(--rp-text)', fontWeight: 500 }}>
           {formatBps(r.upload_bps)} / {formatBps(r.download_bps)}
         </span>
       ),
@@ -164,7 +164,7 @@ export function NodeDesktopTable({ rows, panelProtocol, latestNodeVersion, nodeV
     {
       title: `${t('totalUpload')}/${t('totalDownload')}`, key: 'traffic', width: nodeDesktopColumnWidths.traffic,
       render: (_: unknown, r: NodeDisplayRow) => (
-        <span className="rp-mono rp-node-throughput" style={{ color: '#52525b' }}>
+        <span className="rp-mono rp-node-throughput" style={{ color: 'var(--rp-text-secondary)' }}>
           {formatBytes(r.boot_upload_bytes)} / {formatBytes(r.boot_download_bytes)}
         </span>
       ),

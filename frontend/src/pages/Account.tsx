@@ -162,8 +162,8 @@ export default function Account() {
           <div style={{ display: 'flex', alignItems: 'center', gap: 16, minWidth: 0 }}>
             <div style={{
               width: 48, height: 48, borderRadius: 14, flexShrink: 0,
-              background: '#6c5dd8',
-              boxShadow: '0 4px 12px rgba(108, 93, 216, 0.22)',
+              background: '#2f6ecb',
+              boxShadow: '0 4px 12px rgba(47, 110, 203, 0.16)',
               color: '#fff', fontSize: 20, fontWeight: 600,
               display: 'flex', alignItems: 'center', justifyContent: 'center',
             }}>
@@ -225,7 +225,7 @@ export default function Account() {
           <Card className="rp-kpi-card" styles={{ body: { padding: 20, display: 'flex', flexDirection: 'column', height: '100%' } }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 12 }}>
               <Text type="secondary" style={{ fontSize: 13 }}>{t('accountPlan')}</Text>
-              <span className="rp-icon-tile" style={{ background: '#f6f5fd', color: '#6d55c7' }}>
+              <span className="rp-icon-tile" style={{ background: '#edf4ff', color: '#2f6ecb' }}>
                 <ShoppingOutlined />
               </span>
             </div>
@@ -263,7 +263,7 @@ export default function Account() {
                 <Progress
                   percent={trafficPct}
                   size="small"
-                  strokeColor={trafficPct >= 90 ? '#ff4d4f' : trafficPct >= 70 ? '#faad14' : '#52c41a'}
+                  strokeColor={trafficPct >= 90 ? '#e11d48' : trafficPct >= 70 ? '#d97706' : '#059669'}
                   status={trafficExhausted ? 'exception' : 'normal'}
                   style={{ marginBottom: 0 }}
                 />

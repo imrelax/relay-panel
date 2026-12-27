@@ -7,6 +7,7 @@ import type { ApiEnvelope, LoginResponse, RegistrationStatus } from '../api/type
 import { useI18n } from '../i18n/context';
 import { useAuth } from '../auth/useAuth';
 import { useSite } from '../hooks/useSite';
+import RelayLogo from '../components/RelayLogo';
 
 const { Title, Text } = Typography;
 
@@ -58,7 +59,7 @@ export default function Login() {
 
   return (
     <div className="rp-auth-shell">
-      <div style={{ position: 'absolute', top: 'max(20px, env(safe-area-inset-top))', right: 24 }}>
+      <div className="rp-auth-preferences">
         <Segmented
           size="small"
           value={lang}
@@ -69,67 +70,100 @@ export default function Login() {
           ]}
         />
       </div>
-      <Card className="rp-auth-card">
-        <div style={{ textAlign: 'center', marginBottom: 28 }}>
-          <div style={{ margin: '0 auto 14px', width: 44, height: 44, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-            <svg aria-hidden="true" width="44" height="44" viewBox="0 0 64 64" fill="none" style={{ filter: 'drop-shadow(0 6px 14px rgba(79, 70, 229, 0.22))' }}>
-              <defs>
-                <linearGradient id="rp-login-logo" x1="8" y1="5" x2="57" y2="61" gradientUnits="userSpaceOnUse">
-                  <stop stopColor="#818CF8" />
-                  <stop offset="1" stopColor="#4F46E5" />
-                </linearGradient>
-              </defs>
-              <rect x="3" y="3" width="58" height="58" rx="16" fill="url(#rp-login-logo)" />
-              <path d="M15 23h27m0 0-7-7m7 7-7 7M49 41H22m0 0 7 7m-7-7 7-7" stroke="#FFFFFF" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
+      <main className="rp-auth-layout">
+        <section className="rp-auth-brand" aria-label={site.site_name || t('brand')}>
+          <div className="rp-auth-brand-inner">
+            <div className="rp-auth-brand-copy">
+              <span className="rp-auth-eyebrow"><i />{t('authEyebrow')}</span>
+              <Title level={1}>{site.site_name || t('brand')}</Title>
+              <Text>{t('authDescription')}</Text>
+            </div>
+            <div className="rp-auth-topology" aria-hidden="true">
+              <div className="rp-auth-topology-glow" />
+              <div className="rp-auth-topology-line"><i /><i /></div>
+              <div className="rp-auth-node rp-auth-node-entry">
+                <span className="rp-auth-node-icon"><UserOutlined /></span>
+                <strong>{t('authEntry')}</strong><small>CLIENT</small>
+              </div>
+              <div className="rp-auth-node rp-auth-node-relay">
+                <span className="rp-auth-node-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M4 7h13m0 0-3-3m3 3-3 3M20 17H7m0 0 3 3m-3-3 3-3" /></svg></span>
+                <strong>{t('authRelay')}</strong><small>TCP · UDP</small>
+              </div>
+              <div className="rp-auth-node rp-auth-node-exit">
+                <span className="rp-auth-node-icon"><LockOutlined /></span>
+                <strong>{t('authExit')}</strong><small>DESTINATION</small>
+              </div>
+              <div className="rp-auth-topology-caption"><span />{t('authTopologyStatus')}</div>
+            </div>
+            <div className="rp-auth-brand-meta"><span>RELAYPANEL</span><span>TCP / UDP · MULTI-HOP</span></div>
           </div>
-          <Title level={3} style={{ margin: '0 0 4px', fontWeight: 600, letterSpacing: -0.3 }}>{site.site_name || t('brand')}</Title>
-          <Text type="secondary" style={{ fontSize: 13 }}>{site.subtitle || t('subtitle')}</Text>
-        </div>
+        </section>
+
+        <section className="rp-auth-workspace">
+          <div className="rp-auth-workspace-inner">
+            <Card className="rp-auth-card">
+              <div className="rp-auth-card-heading">
+                <div className="rp-auth-card-title">
+                  <span className="rp-auth-card-mark" aria-hidden="true">
+                    <RelayLogo size={42} />
+                  </span>
+                  <div className="rp-auth-card-copy">
+                    <Title level={3}>{t('login')}</Title>
+                    <Text>{t('authFormDescription')}</Text>
+                  </div>
+                </div>
+              </div>
+              <div className="rp-auth-form">
+              <div className="rp-auth-mobile-brand">
+                <div className="rp-auth-logo">
+                  <RelayLogo size={42} />
+                </div>
+                <div><strong>{site.site_name || t('brand')}</strong><span>{site.subtitle || t('subtitle')}</span></div>
+              </div>
 
         {/* v0.3.6 / v0.4.22: first-login security reminder. Only shown when
             the admin account still has must_change_password set (driven by
             the /auth/registration-status response). */}
         {showPwdWarning && (
-          <Alert
+            <Alert
             icon={<InfoCircleOutlined />}
             type="warning"
             showIcon
-            style={{ marginBottom: 16, fontSize: 12 }}
+            className="rp-auth-warning"
             title={t('changeDefaultPasswordWarning')}
           />
         )}
 
-        <Form onFinish={onFinish} size="large">
-          <Form.Item name="username" rules={[{ required: true, message: t('usernameRequired') }]}>
+          <Form onFinish={onFinish} size="large" layout="vertical" className="rp-auth-form-fields">
+          <Form.Item name="username" label={t('username')} rules={[{ required: true, message: t('usernameRequired') }]}>
             <Input
-              prefix={<UserOutlined style={{ color: 'var(--rp-text-tertiary)' }} />}
-              placeholder={t('username')}
+              prefix={<UserOutlined />}
               aria-label={t('username')}
+              placeholder={t('username')}
               autoComplete="username"
               spellCheck={false}
             />
           </Form.Item>
-          <Form.Item name="password" rules={[{ required: true, message: t('passwordRequired') }]}>
+          <Form.Item name="password" label={t('password')} rules={[{ required: true, message: t('passwordRequired') }]}>
             <Input.Password
-              prefix={<LockOutlined style={{ color: 'var(--rp-text-tertiary)' }} />}
-              placeholder={t('password')}
+              prefix={<LockOutlined />}
               aria-label={t('password')}
+              placeholder={t('password')}
               autoComplete="current-password"
             />
           </Form.Item>
-          <Form.Item style={{ marginBottom: 12 }}>
+          <Form.Item className="rp-auth-submit-item">
             <Button type="primary" htmlType="submit" block loading={submitting}>{t('login')}</Button>
           </Form.Item>
         </Form>
         {regEnabled && (
-          <div style={{ marginTop: 4, textAlign: 'center' }}>
-            <Button type="link" size="small" style={{ padding: 0 }} onClick={() => navigate('/register')}>
+          <div className="rp-auth-register">
+            <Button type="link" size="small" onClick={() => navigate('/register')}>
               {t('createAccount')}
             </Button>
           </div>
         )}
-        <div style={{ marginTop: 16, textAlign: 'center' }}>
+        <div className="rp-auth-source">
           <a
             href="https://github.com/MoeShinX/relay-panel"
             target="_blank"
@@ -139,7 +173,11 @@ export default function Login() {
             {t('sourceCode')}
           </a>
         </div>
+              </div>
       </Card>
+          </div>
+        </section>
+      </main>
     </div>
   );
 }

@@ -5,7 +5,7 @@ import api from '../api/client';
 import type { ApiEnvelope, TrafficHistoryResponse } from '../api/types';
 import { useI18n } from '../i18n/context';
 import { formatBytes } from '../utils/format';
-import { foldBuckets, OTHER_SERIES, SERIES_COLORS_LIGHT } from '../utils/trafficBuckets';
+import { foldBuckets, OTHER_SERIES, RELAY_BLUE_SERIES_COLORS } from '../utils/trafficBuckets';
 import type { TrafficPoint } from '../utils/trafficBuckets';
 
 type Range = '1d' | '7d' | '30d';
@@ -125,7 +125,7 @@ export default function TrafficChart({ rules }: Props) {
                responsible for it, which is the actual question being asked. */
             colorField="groupLabel"
             stack
-            scale={{ color: { range: SERIES_COLORS_LIGHT } }}
+            scale={{ color: { range: RELAY_BLUE_SERIES_COLORS } }}
             /* A legend is mandatory at >= 2 series: identity must never rest on
                color alone. Three of the light steps sit below 3:1 against the
                surface, so the label IS the required relief. */
