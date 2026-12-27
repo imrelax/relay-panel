@@ -99,7 +99,7 @@ jobs:
           # v1.2.12: the dispatch input arrives through env (never spliced
           # into this script) and must be a bare semver.
           if ! printf '%s' "$VERSION" | grep -qE '^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z-]+(\.[0-9A-Za-z-]+)*)?$'; then
-            echo "::error::version must be a semver like 1.2.12 or 1.4.0-rc.1 (got '$VERSION')"
+            echo "::error::version must be a semver like 1.2.12 or 1.3.10-rc.1 (got '$VERSION')"
             exit 1
           fi
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
@@ -191,7 +191,7 @@ jobs:
           # v1.2.12: the dispatch input arrives through env (never spliced
           # into this script) and must be a bare semver.
           if ! printf '%s' "$VERSION" | grep -qE '^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z-]+(\.[0-9A-Za-z-]+)*)?$'; then
-            echo "::error::version must be a semver like 1.2.12 or 1.4.0-rc.1 (got '$VERSION')"
+            echo "::error::version must be a semver like 1.2.12 or 1.3.10-rc.1 (got '$VERSION')"
             exit 1
           fi
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
@@ -236,7 +236,7 @@ jobs:
           # v1.2.12: the dispatch input arrives through env (never spliced
           # into this script) and must be a bare semver.
           if ! printf '%s' "$VERSION" | grep -qE '^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z-]+(\.[0-9A-Za-z-]+)*)?$'; then
-            echo "::error::version must be a semver like 1.2.12 or 1.4.0-rc.1 (got '$VERSION')"
+            echo "::error::version must be a semver like 1.2.12 or 1.3.10-rc.1 (got '$VERSION')"
             exit 1
           fi
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
@@ -282,7 +282,7 @@ jobs:
             VERSION="${GITHUB_REF_NAME#v}"
           fi
           if ! printf '%s' "$VERSION" | grep -qE '^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z-]+(\.[0-9A-Za-z-]+)*)?$'; then
-            echo "::error::version must be a semver like 1.2.12 or 1.4.0-rc.1 (got '$VERSION')"
+            echo "::error::version must be a semver like 1.2.12 or 1.3.10-rc.1 (got '$VERSION')"
             exit 1
           fi
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
@@ -295,7 +295,7 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Re-tag :X.Y.Z as :latest
-        # A pre-release (e.g. 1.4.0-rc.1) is published for testing only and must
+        # A pre-release (e.g. 1.3.10-rc.1) is published for testing only and must
         # never become :latest. The step is skipped instead of the job, so
         # create-release (needs: promote-latest) still runs.
         if: ${{ !contains(steps.ver.outputs.version, '-') }}
@@ -333,7 +333,7 @@ jobs:
           # v1.2.12: the dispatch input arrives through env (never spliced
           # into this script) and must be a bare semver.
           if ! printf '%s' "$VERSION" | grep -qE '^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z-]+(\.[0-9A-Za-z-]+)*)?$'; then
-            echo "::error::version must be a semver like 1.2.12 or 1.4.0-rc.1 (got '$VERSION')"
+            echo "::error::version must be a semver like 1.2.12 or 1.3.10-rc.1 (got '$VERSION')"
             exit 1
           fi
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"

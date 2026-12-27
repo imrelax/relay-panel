@@ -20,10 +20,11 @@ independent `v*` / `node-v*` tracks since this release).
   `softprops/action-gh-release@v3`), so no action runs on the deprecated
   Node.js 20 runtime any more.
 
-## [1.4.0-rc.1] - 2026-12-27
+## [1.3.10-rc.1] - 2026-12-27
 
-Panel-only pre-release: a UI refresh candidate. Nodes stay on node-v1.3.6; the
-API and database schema are unchanged.
+Panel-only pre-release: a UI refresh candidate, built on the same 1.3.10
+baseline as upstream (fork-only patches, `rc` marker). Nodes stay on
+node-v1.3.6; the API and database schema are unchanged.
 
 ### Added
 
@@ -50,7 +51,7 @@ API and database schema are unchanged.
 ### Fixed
 
 - The Docker release workflow accepts pre-release versions (for example
-  `v1.4.0-rc.1`), marks them as GitHub pre-releases, and no longer moves
+  `v1.3.10-rc.1`), marks them as GitHub pre-releases, and no longer moves
   `:latest` to a pre-release. Panel images are published under the fork's own
   registry namespace.
 
