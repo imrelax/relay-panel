@@ -10,6 +10,40 @@ independent `v*` / `node-v*` tracks since this release).
 
 ## [Unreleased]
 
+## [1.4.0-rc.1] - 2026-12-27
+
+Panel-only pre-release: a UI refresh candidate. Nodes stay on node-v1.3.6; the
+API and database schema are unchanged.
+
+### Added
+
+- **Node detail page**: nodes now open on their own page (`/nodes/:nodeId`)
+  instead of a side drawer, with the full resource, network and identity
+  details, and the node's latency section on the same page (`#latency`).
+
+### Changed
+
+- **Mist Blue interface refresh**: a single desaturated blue palette (primary
+  `#2f6ecb`, semantic success/warning/danger colours, ink `#172b47`) replaces
+  the mixed purple/antd-default accents. Navigation rows are compact (44px),
+  primary buttons are flat, dashboard KPI figures use ink instead of bright
+  blue, and small captions on node and rule cards were raised to readable
+  sizes.
+- **Dashboard rebuilt**: ten KPI cards (rules, groups, online nodes,
+  connections, live and cumulative traffic, today's traffic), node status
+  cards with subdued resource bars, and node traffic/connection rankings.
+- **My Rules on small screens**: rules render as cards with the same actions
+  and batch selection.
+- **Login page**: split-screen layout with the RelayPanel topology
+  illustration and the new logo on wide screens.
+
+### Fixed
+
+- The Docker release workflow accepts pre-release versions (for example
+  `v1.4.0-rc.1`), marks them as GitHub pre-releases, and no longer moves
+  `:latest` to a pre-release. Panel images are published under the fork's own
+  registry namespace.
+
 ## [1.3.10] - 2026-12-22
 
 Panel only: nodes stay on node-v1.3.6. The config protocol is unchanged; the

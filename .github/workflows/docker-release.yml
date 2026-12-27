@@ -37,7 +37,7 @@ concurrency:
 
 env:
   REGISTRY: ghcr.io
-  IMAGE: ghcr.io/moeshinx/relay-panel-panel
+  IMAGE: ghcr.io/imrelax/relay-panel-panel
 
 jobs:
   build-frontend:
@@ -101,8 +101,8 @@ jobs:
           fi
           # v1.2.12: the dispatch input arrives through env (never spliced
           # into this script) and must be a bare semver.
-          if ! printf '%s' "$VERSION" | grep -qE '^[0-9]+\.[0-9]+\.[0-9]+$'; then
-            echo "::error::version must be a bare semver like 1.2.12 (got '$VERSION')"
+          if ! printf '%s' "$VERSION" | grep -qE '^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z-]+(\.[0-9A-Za-z-]+)*)?$'; then
+            echo "::error::version must be a semver like 1.2.12 or 1.4.0-rc.1 (got '$VERSION')"
             exit 1
           fi
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
@@ -194,8 +194,8 @@ jobs:
           fi
           # v1.2.12: the dispatch input arrives through env (never spliced
           # into this script) and must be a bare semver.
-          if ! printf '%s' "$VERSION" | grep -qE '^[0-9]+\.[0-9]+\.[0-9]+$'; then
-            echo "::error::version must be a bare semver like 1.2.12 (got '$VERSION')"
+          if ! printf '%s' "$VERSION" | grep -qE '^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z-]+(\.[0-9A-Za-z-]+)*)?$'; then
+            echo "::error::version must be a semver like 1.2.12 or 1.4.0-rc.1 (got '$VERSION')"
             exit 1
           fi
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
@@ -241,8 +241,8 @@ jobs:
           fi
           # v1.2.12: the dispatch input arrives through env (never spliced
           # into this script) and must be a bare semver.
-          if ! printf '%s' "$VERSION" | grep -qE '^[0-9]+\.[0-9]+\.[0-9]+$'; then
-            echo "::error::version must be a bare semver like 1.2.12 (got '$VERSION')"
+          if ! printf '%s' "$VERSION" | grep -qE '^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z-]+(\.[0-9A-Za-z-]+)*)?$'; then
+            echo "::error::version must be a semver like 1.2.12 or 1.4.0-rc.1 (got '$VERSION')"
             exit 1
           fi
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
@@ -288,8 +288,8 @@ jobs:
           else
             VERSION="${GITHUB_REF_NAME#v}"
           fi
-          if ! printf '%s' "$VERSION" | grep -qE '^[0-9]+\.[0-9]+\.[0-9]+$'; then
-            echo "::error::version must be a bare semver like 1.2.12 (got '$VERSION')"
+          if ! printf '%s' "$VERSION" | grep -qE '^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z-]+(\.[0-9A-Za-z-]+)*)?$'; then
+            echo "::error::version must be a semver like 1.2.12 or 1.4.0-rc.1 (got '$VERSION')"
             exit 1
           fi
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
@@ -302,6 +302,10 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Re-tag :X.Y.Z as :latest
+        # A pre-release (e.g. 1.4.0-rc.1) is published for testing only and must
+        # never become :latest. The step is skipped instead of the job, so
+        # create-release (needs: promote-latest) still runs.
+        if: ${{ !contains(steps.ver.outputs.version, '-') }}
         run: |
           VERSION="${{ steps.ver.outputs.version }}"
           IMAGE="${{ env.IMAGE }}"
@@ -335,8 +339,8 @@ jobs:
           fi
           # v1.2.12: the dispatch input arrives through env (never spliced
           # into this script) and must be a bare semver.
-          if ! printf '%s' "$VERSION" | grep -qE '^[0-9]+\.[0-9]+\.[0-9]+$'; then
-            echo "::error::version must be a bare semver like 1.2.12 (got '$VERSION')"
+          if ! printf '%s' "$VERSION" | grep -qE '^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z-]+(\.[0-9A-Za-z-]+)*)?$'; then
+            echo "::error::version must be a semver like 1.2.12 or 1.4.0-rc.1 (got '$VERSION')"
             exit 1
           fi
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
@@ -358,5 +362,5 @@ jobs:
           tag_name: ${{ steps.ver.outputs.tag }}
           name: ${{ steps.ver.outputs.tag }}
           body_path: RELEASE_BODY.md
-          prerelease: false
-          make_latest: true
+          prerelease: ${{ contains(steps.ver.outputs.version, '-') }}
+          make_latest: ${{ !contains(steps.ver.outputs.version, '-') }}

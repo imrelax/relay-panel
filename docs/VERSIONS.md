@@ -22,7 +22,7 @@ pre-flight check.
 |---|------|----------------|
 | 1 | `crates/panel/Cargo.toml` | `version = "x.y.z"` |
 | 2 | `crates/panel/src/config.rs` | `COMPILED_APP_VERSION` (the panel's own version, shown in the update-check UI). Overridable at runtime via the `APP_VERSION` env var. |
-| 3 | `docker-compose.release.yaml` | the panel image tag — `RELAYPANEL_PANEL_TAG` default (`ghcr.io/moeshinx/relay-panel-panel:x.y.z`) |
+| 3 | `docker-compose.release.yaml` | the panel image tag — `RELAYPANEL_PANEL_TAG` default (`ghcr.io/imrelax/relay-panel-panel:x.y.z`) |
 | 4 | `README.md` / `README.zh-CN.md` | dynamic `github/v/release` badge (auto-reflects the latest panel release; no static string to bump, just confirm the badge exists) |
 
 Also bump, but not part of the "must match" set:
@@ -82,7 +82,7 @@ tagging.
 4. Commit ("release: vX.Y.Z") and push to `main`. Wait for main CI green.
 5. Tag on the current `main` HEAD: `git tag -a vX.Y.Z -m "..." && git push origin vX.Y.Z`.
 6. The `v*` tag triggers **docker-release.yml** (PANEL-ONLY): it builds + pushes
-   `ghcr.io/moeshinx/relay-panel-panel:X.Y.Z` + `:latest` (multi-arch manifest
+   `ghcr.io/imrelax/relay-panel-panel:X.Y.Z` + `:latest` (multi-arch manifest
    with `linux/amd64` and `linux/arm64` legs), and creates the panel GitHub
    Release (body from CHANGELOG.md). **No node artifact is built or pushed.**
    `relay-panel-node:latest` is untouched.
