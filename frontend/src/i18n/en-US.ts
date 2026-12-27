@@ -129,6 +129,8 @@ export const enUS: Dict = {
   listenIp: 'Listen IP',
   listenPort: 'Listen Port',
   notConfigured: 'Not configured',
+  expandListenIps: 'Show {count} more',
+  collapseListenIps: 'Show less',
   currentInboundHost: 'Current listener group host: {host}',
   // v0.4.11 PR1: renamed from entryTransport to transportMethod
   transportMethod: 'Transport Method',

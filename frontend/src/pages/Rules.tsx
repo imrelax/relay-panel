@@ -10,9 +10,8 @@ import { useI18n } from '../i18n/context';
 import { useIsMobile, useTableScroll } from '../hooks/useIsMobile';
 import { formatBytes } from '../utils/format';
 import { useAuth } from '../auth/useAuth';
-import HostSummary from '../components/HostSummary';
+import ListenAddressList from '../components/ListenAddressList';
 import { splitHosts } from '../utils/connectHosts';
-import { copyText } from '../utils/clipboard';
 import { moveRules } from '../utils/moveRules';
 import type { MoveResult } from '../utils/moveRules';
 import { asValidatedEntry, buildExportJSON, countUnexportable, exportFileLabel, mergeBulkTargets, parseBatchCreateRules, parseDest, ruleTargets, validateImportEntry } from '../utils/rulesIO';
@@ -1004,37 +1003,18 @@ const IMPORT_DEFAULTS = {
       },
     },
     {
-      title: t('listenIp'), key: 'listen_ip', width: 160,
+      title: t('listenIp'), key: 'listen_ip', width: 190,
       render: (_: unknown, r: ForwardRule) => {
-        // Several addresses read like several targets: first, "(+N)", all on hover.
-        // A small copy button puts "address:port" — what a client connects
-        // to — on the clipboard (an IPv6 address in brackets). With several
-        // connect addresses it copies the first, the one shown.
+        // One address per line, each with its own copy button, so a group with
+        // several nodes shows every connect address (three at most until the
+        // row's list is expanded).
         const connectHost = groupInfo.get(r.device_group_in)?.connect_host;
-        const first = splitHosts(connectHost)[0];
-        const endpoint = first ? formatTargetHostPort(first, r.listen_port) : '';
         return (
-          <div className="rp-host-cell">
-            <div className="rp-cell-oneline is-host">
-              <HostSummary
-                value={connectHost}
-                empty={<Text type="secondary">{t('notConfigured')}</Text>}
-              />
-            </div>
-            {endpoint && (
-              <Tooltip title={t('copyConnectAddress').replace('{addr}', endpoint)}>
-                <Button
-                  type="text" size="small" className="rp-copy-btn"
-                  icon={<CopyOutlined />}
-                  aria-label={t('copyConnectAddress').replace('{addr}', endpoint)}
-                  onClick={async () => {
-                    if (await copyText(endpoint)) message.success(`${t('copied')}: ${endpoint}`);
-                    else message.error(t('copyFailed'));
-                  }}
-                />
-              </Tooltip>
-            )}
-          </div>
+          <ListenAddressList
+            hosts={splitHosts(connectHost)}
+            port={r.listen_port}
+            empty={<Text type="secondary">{t('notConfigured')}</Text>}
+          />
         );
       },
     },
@@ -1573,8 +1553,6 @@ const IMPORT_DEFAULTS = {
             <div className="rp-rule-card-empty">{t('noRules')}</div>
           ) : mobileRules.map((r) => {
             const group = groupInfo.get(r.device_group_in);
-            const listenHost = splitHosts(group?.connect_host)[0];
-            const listenAddress = listenHost ? formatTargetHostPort(listenHost, r.listen_port) : t('notConfigured');
             const isSelected = selectedRowKeys.includes(r.id);
             return (
               <Card key={r.id} size="small" className="rp-rule-card">
@@ -1600,7 +1578,16 @@ const IMPORT_DEFAULTS = {
                   {r.proxy_protocol_accept && <Tag color="geekblue">{t('ppTagAccept')}</Tag>}
                 </div>
                 <div className="rp-rule-card-details">
-                  <div><span>{t('listenIp')}</span><strong title={listenAddress}>{listenAddress}</strong></div>
+                  <div>
+                    <span>{t('listenIp')}</span>
+                    <div className="rp-rule-card-listen">
+                      <ListenAddressList
+                        hosts={splitHosts(group?.connect_host)}
+                        port={r.listen_port}
+                        empty={t('notConfigured')}
+                      />
+                    </div>
+                  </div>
                   <div><span>{t('listenPort')}</span><strong><span className="rp-port-pill">{r.listen_port}</span></strong></div>
                   <div><span>{t('target')}</span><strong title={targetSummary(r)}>{targetSummary(r)}</strong></div>
                   <div><span>{t('owner')}</span><strong>{userMap.get(r.uid) ?? `#${r.uid}`}</strong></div>

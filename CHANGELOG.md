@@ -25,6 +25,14 @@ independent `v*` / `node-v*` tracks since this release).
 Panel-only pre-release on the same 1.3.10 baseline; nodes stay on node-v1.3.6
 and the API/database schema is unchanged.
 
+### Added
+
+- **Listen IP list on the Rules page**: a listener group with several connect
+  addresses now shows each `address:port` on its own line instead of
+  `first (+N)`, each line with its own copy button. Three are shown at a time;
+  the rest open with "Show N more" (and collapse again). The mobile rule card
+  uses the same list.
+
 ### Fixed
 
 - **Login page on narrow screens**: the site name and subtitle now sit outside

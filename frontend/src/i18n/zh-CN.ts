@@ -128,6 +128,8 @@ export const zhCN = {
   listenIp: '监听 IP',
   listenPort: '监听端口',
   notConfigured: '未配置',
+  expandListenIps: '展开其余 {count} 个',
+  collapseListenIps: '收起',
   currentInboundHost: '当前出口分组连接地址：{host}',
   // v0.4.11 PR1: renamed from entryTransport to transportMethod
   transportMethod: '传输方式',
