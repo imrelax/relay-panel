@@ -20,6 +20,18 @@ independent `v*` / `node-v*` tracks since this release).
   `softprops/action-gh-release@v3`), so no action runs on the deprecated
   Node.js 20 runtime any more.
 
+## [1.3.10-rc.2] - 2026-12-28
+
+Panel-only pre-release on the same 1.3.10 baseline; nodes stay on node-v1.3.6
+and the API/database schema is unchanged.
+
+### Fixed
+
+- **Update check no longer offers upstream `v1.3.10`**: the panel now reads its
+  releases from the fork's repository (`imrelax/relay-panel`) instead of
+  upstream, so a `1.3.10-rc.N` build is compared against its own release track
+  and stops reporting a phantom newer version.
+
 ## [1.3.10-rc.1] - 2026-12-27
 
 Panel-only pre-release: a UI refresh candidate, built on the same 1.3.10
