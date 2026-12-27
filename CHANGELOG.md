@@ -20,6 +20,18 @@ independent `v*` / `node-v*` tracks since this release).
   `softprops/action-gh-release@v3`), so no action runs on the deprecated
   Node.js 20 runtime any more.
 
+## [1.3.10-rc.3] - 2026-12-28
+
+Panel-only pre-release on the same 1.3.10 baseline; nodes stay on node-v1.3.6
+and the API/database schema is unchanged.
+
+### Fixed
+
+- **Login page on narrow screens**: the site name and subtitle now sit outside
+  (above) the login card, aligned with its edge, instead of inside the card
+  next to the form heading. The duplicate logo mark inside the card is hidden
+  below 1440px, so there is a single brand row plus the "Sign in" heading.
+
 ## [1.3.10-rc.2] - 2026-12-28
 
 Panel-only pre-release on the same 1.3.10 baseline; nodes stay on node-v1.3.6

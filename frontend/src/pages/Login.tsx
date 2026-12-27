@@ -101,6 +101,12 @@ export default function Login() {
 
         <section className="rp-auth-workspace">
           <div className="rp-auth-workspace-inner">
+            <div className="rp-auth-mobile-brand">
+              <div className="rp-auth-logo">
+                <RelayLogo size={42} />
+              </div>
+              <div><strong>{site.site_name || t('brand')}</strong><span>{site.subtitle || t('subtitle')}</span></div>
+            </div>
             <Card className="rp-auth-card">
               <div className="rp-auth-card-heading">
                 <div className="rp-auth-card-title">
@@ -114,12 +120,6 @@ export default function Login() {
                 </div>
               </div>
               <div className="rp-auth-form">
-              <div className="rp-auth-mobile-brand">
-                <div className="rp-auth-logo">
-                  <RelayLogo size={42} />
-                </div>
-                <div><strong>{site.site_name || t('brand')}</strong><span>{site.subtitle || t('subtitle')}</span></div>
-              </div>
 
         {/* v0.3.6 / v0.4.22: first-login security reminder. Only shown when
             the admin account still has must_change_password set (driven by

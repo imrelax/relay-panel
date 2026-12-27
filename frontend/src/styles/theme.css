@@ -1581,17 +1581,21 @@ html, body, #root {
 @media (min-width: 900px) and (max-width: 1439px) {
   .rp-auth-workspace { padding-top: 88px; }
 }
+@media (max-width: 1439px) {
+  .rp-auth-mobile-brand { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; }
+  .rp-auth-logo { display: grid; width: 42px; height: 42px; flex: 0 0 42px; place-items: center; }
+  .rp-auth-mobile-brand strong, .rp-auth-mobile-brand span { display: block; }
+  .rp-auth-mobile-brand strong { color: #172b47; font-size: 16px; font-weight: 650; letter-spacing: -.02em; line-height: 1.3; }
+  .rp-auth-mobile-brand span { margin-top: 2px; color: #718096; font-size: 11.5px; line-height: 1.4; }
+  .rp-auth-card-mark { display: none; }
+  .rp-auth-card-title, .rp-auth-card-copy { min-height: 0; }
+}
 @media (max-width: 520px) {
   .rp-auth-workspace { align-items: center; padding: 82px 18px max(34px, env(safe-area-inset-bottom)); }
   .rp-auth-preferences { top: max(15px, env(safe-area-inset-top)); right: 14px; }
   .rp-auth-card > .ant-card-body { padding: 25px 21px 22px; }
   .rp-auth-card-heading { margin-bottom: 22px; }
   .rp-auth-card-copy h3.ant-typography { font-size: 21px; line-height: 26px; }
-  .rp-auth-mobile-brand { display: flex; align-items: center; gap: 12px; margin-bottom: 25px; }
-  .rp-auth-logo { display: grid; width: 42px; height: 42px; flex: 0 0 42px; place-items: center; }
-  .rp-auth-mobile-brand strong, .rp-auth-mobile-brand span { display: block; }
-  .rp-auth-mobile-brand strong { color: #172b47; font-size: 15px; font-weight: 650; }
-  .rp-auth-mobile-brand span { margin-top: 2px; color: #718096; font-size: 11px; }
 }
 
 /* Bento & KPI stat cards */
