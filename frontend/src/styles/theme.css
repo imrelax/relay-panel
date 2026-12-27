@@ -1582,7 +1582,7 @@ html, body, #root {
   .rp-auth-workspace { padding-top: 88px; }
 }
 @media (max-width: 1439px) {
-  .rp-auth-mobile-brand { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; }
+  .rp-auth-mobile-brand { display: flex; align-items: center; justify-content: center; gap: 12px; margin-bottom: 20px; }
   .rp-auth-logo { display: grid; width: 42px; height: 42px; flex: 0 0 42px; place-items: center; }
   .rp-auth-mobile-brand strong, .rp-auth-mobile-brand span { display: block; }
   .rp-auth-mobile-brand strong { color: #172b47; font-size: 16px; font-weight: 650; letter-spacing: -.02em; line-height: 1.3; }
